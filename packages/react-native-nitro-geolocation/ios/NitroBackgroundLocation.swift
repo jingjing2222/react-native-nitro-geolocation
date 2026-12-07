@@ -545,7 +545,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                 id: id,
                 source: .background,
                 isFromBackground: true,
-                provider: .unknown,
+                provider: location.nitroGeolocationProvider,
                 mocked: location.sourceInformation?.isSimulatedBySoftware,
                 recordedAt: createdAt,
                 activity: nil,

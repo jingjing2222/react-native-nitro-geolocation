@@ -20,7 +20,8 @@ enum class LocationProviderUsed(@DoNotStrip @Keep val value: Int) {
   UNKNOWN(1),
   FUSED(2),
   GPS(3),
-  NETWORK(4);
+  NETWORK(4),
+  ACCESSORY(5);
 
   companion object
 }

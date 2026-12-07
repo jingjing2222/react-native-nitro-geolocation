@@ -283,8 +283,11 @@ The opt-in response adds:
   value. Absence means unknown; it must not be treated as `false`. Android uses
   the platform mock-location marker. iOS uses `CLLocation.sourceInformation`
   on iOS 15 and newer when it is present.
-- `provider?: 'fused' | 'gps' | 'network' | 'passive' | 'unknown'` - The native
-  provider where it can be identified. iOS and web report `unknown`.
+- `provider?: 'fused' | 'gps' | 'network' | 'passive' | 'unknown' | 'accessory'` -
+  The native provider where it can be identified. iOS reports `accessory` on
+  iOS 15 and newer when `CLLocation.sourceInformation` says an external
+  accessory, such as a CarPlay vehicle, produced the fix, and `unknown`
+  otherwise. Web reports `unknown`.
 
 The option is per call/subscription rather than global. A default watch and an
 opted-in watch can run concurrently without changing each other's response

@@ -27,6 +27,8 @@ public extension LocationProviderUsed {
         self = .gps
       case "network":
         self = .network
+      case "accessory":
+        self = .accessory
       default:
         return nil
     }
@@ -47,6 +49,8 @@ public extension LocationProviderUsed {
         return "gps"
       case .network:
         return "network"
+      case .accessory:
+        return "accessory"
     }
   }
 }
