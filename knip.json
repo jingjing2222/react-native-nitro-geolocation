@@ -1,9 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/check-pack.mjs", "scripts/test-rozenite-e2e.mjs"],
   "project": ["scripts/*.{cjs,mjs}"],
   "ignore": [
     "**/nitrogen/generated/**",
+    "hosts/nitro-ui/src/**",
     "**/dist/**",
     "**/build/**",
     "**/Pods/**",
@@ -52,6 +52,13 @@
     "vitest"
   ],
   "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/check-pack.mjs",
+        "scripts/test-rozenite-e2e.mjs",
+        "hosts/nitro-ui/materialize.mjs"
+      ]
+    },
     "packages/react-native-nitro-geolocation": {
       "entry": [
         "src/index.tsx",
