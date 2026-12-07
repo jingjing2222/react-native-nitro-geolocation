@@ -1,5 +1,11 @@
 # react-native-nitro-geolocation
 
+## 2.0.5
+
+### Patch Changes
+
+- f0da934: Share Android host integration points with the new NitroUI package.
+
 ## 2.0.4
 
 ### Patch Changes

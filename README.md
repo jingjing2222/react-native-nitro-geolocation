@@ -150,10 +150,10 @@ background status into actionable issues when delivery is silent.
 
 ```bash
 # Install Nitro core and Geolocation module
-yarn add react-native-nitro-modules react-native-nitro-geolocation@2.0.4
+yarn add react-native-nitro-modules react-native-nitro-geolocation@2.0.5
 
 # or using npm
-npm install react-native-nitro-modules react-native-nitro-geolocation@2.0.4
+npm install react-native-nitro-modules react-native-nitro-geolocation@2.0.5
 ```
 
 Rebuild your native app:
