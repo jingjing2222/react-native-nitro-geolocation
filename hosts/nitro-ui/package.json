@@ -1,6 +1,6 @@
 {
   "name": "@react-native-nitro-geolocation/nitro-ui",
-  "version": "0.1.0",
+  "version": "0.1.0-next.0",
   "description": "Native geolocation for NitroUI",
   "license": "MIT",
   "type": "module",
@@ -35,14 +35,15 @@
   },
   "devDependencies": {
     "@types/react": "19.3.0",
-    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "nitro-ui-core": "0.4.0",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "typescript": "5.9.3"
   },
   "scripts": {
     "prepare:sources": "node materialize.mjs && nitrogen",
     "prepack": "npm run prepare:sources",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "publish:next": "npm publish --tag next"
   },
   "nitroUI": {
     "android": {
