@@ -1,0 +1,28 @@
+name: Publish NitroUI prerelease
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hosts/nitro-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - run: npm run typecheck
+      - name: Publish the packed prerelease to next
+        run: npm publish "$RUNNER_TEMP"/react-native-nitro-geolocation-nitro-ui-*.tgz --access public --tag next --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
