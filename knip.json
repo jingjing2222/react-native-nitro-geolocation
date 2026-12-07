@@ -12,6 +12,9 @@
     "skills/community-migration/scripts/migrate-to-compat.mjs",
     "skills/service-migration/scripts/migrate-geolocation-service.mjs"
   ],
+  "ignoreIssues": {
+    "tests/nitro-ui/*.harness.ts": ["unlisted"]
+  },
   "ignoreBinaries": [
     "biome",
     "build",
@@ -57,7 +60,8 @@
         "scripts/check-pack.mjs",
         "scripts/test-rozenite-e2e.mjs",
         "hosts/nitro-ui/materialize.mjs",
-        "hosts/nitro-ui/prepare-swift-bridge.mjs"
+        "hosts/nitro-ui/prepare-swift-bridge.mjs",
+        "tests/nitro-ui/*.harness.ts"
       ]
     },
     "packages/react-native-nitro-geolocation": {
