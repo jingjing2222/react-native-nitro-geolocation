@@ -40,7 +40,7 @@
     "typescript": "5.9.3"
   },
   "scripts": {
-    "prepare:sources": "node materialize.mjs && nitrogen",
+    "prepare:sources": "node materialize.mjs && nitrogen && node prepare-swift-bridge.mjs",
     "prepack": "npm run prepare:sources",
     "typecheck": "tsc --noEmit",
     "publish:next": "npm publish --tag next"

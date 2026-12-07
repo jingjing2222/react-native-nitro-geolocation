@@ -56,7 +56,8 @@
       "entry": [
         "scripts/check-pack.mjs",
         "scripts/test-rozenite-e2e.mjs",
-        "hosts/nitro-ui/materialize.mjs"
+        "hosts/nitro-ui/materialize.mjs",
+        "hosts/nitro-ui/prepare-swift-bridge.mjs"
       ]
     },
     "packages/react-native-nitro-geolocation": {

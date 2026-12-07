@@ -49,7 +49,10 @@ let package = Package(
       name: name,
       dependencies: [.target(name: "\(name)AppleCxx")] + nitroDependencies,
       path: ".",
-      exclude: excludes(in: ".", keeping: swiftSources + [privacyManifest]),
+      // The packaged ios/ copy avoids a parameter collision in the C++ header.
+      exclude: excludes(in: ".", keeping: swiftSources + [privacyManifest]) + [
+        "\(generated)/apple/swift/BackgroundEventEnvelope.swift"
+      ],
       sources: swiftSources,
       resources: [.copy(privacyManifest)],
       cxxSettings: cxxSettings,
