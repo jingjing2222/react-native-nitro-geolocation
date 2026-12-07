@@ -38,10 +38,9 @@ jobs:
           bunx create-nitro-ui@${{ matrix.sdk }} GeoSmoke --no-install
           cd GeoSmoke
           bun add "$RUNNER_TEMP"/react-native-nitro-geolocation-nitro-ui-*.tgz
-          cat >> src/index.tsx <<'EOF'
-          import { checkPermission } from "@react-native-nitro-geolocation/nitro-ui";
-          void checkPermission();
-          EOF
+          bun add --dev nitro-ui-harness@${{ matrix.sdk }}
+          cp "$GITHUB_WORKSPACE"/tests/nitro-ui/*.harness.ts .
+          python3 "$GITHUB_WORKSPACE/scripts/configure-nitro-ui-test-app.py"
           bun run nitro-ui prepare
       - name: Build the app
         working-directory: ${{ runner.temp }}/GeoSmoke
@@ -51,3 +50,21 @@ jobs:
           else
             bun run ios --build-only
           fi
+      - name: Run NitroUI tests on iOS Simulator
+        if: matrix.platform == 'ios'
+        run: bash scripts/test-nitro-ui.sh ios
+      - name: Enable KVM
+        if: matrix.platform == 'android'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run NitroUI tests on Android Emulator
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash scripts/test-nitro-ui.sh android
