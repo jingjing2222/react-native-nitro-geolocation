@@ -31,6 +31,10 @@ through `status.authorizationStatus` (`always`, `whenInUse`, `denied`,
 
 ---
 
+## NitroUI
+
+For NitroUI apps, use the separate [NitroUI package](./hosts/nitro-ui/README.md). It shares the location APIs and native implementations with this package.
+
 ## 📘 Documentation
 
 Full documentation available at:

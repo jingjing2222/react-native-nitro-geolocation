@@ -9,19 +9,17 @@ import android.location.LocationManager
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.LifecycleEventListener
-import com.facebook.react.bridge.ReactApplicationContext
 import java.util.UUID
 
 internal interface AndroidProviderObservationContext {
     fun registerProviderReceiver(receiver: BroadcastReceiver, filter: IntentFilter)
     fun unregisterProviderReceiver(receiver: BroadcastReceiver)
-    fun addLifecycleListener(listener: LifecycleEventListener)
-    fun removeLifecycleListener(listener: LifecycleEventListener)
+    fun addLifecycleListener(listener: HostLifecycleListener)
+    fun removeLifecycleListener(listener: HostLifecycleListener)
 }
 
 internal class ReactProviderObservationContext(
-    private val reactContext: ReactApplicationContext
+    private val reactContext: HostApplicationContext
 ) : AndroidProviderObservationContext {
     private var permissionListener: AppOpsManager.OnOpChangedListener? = null
     private val appOps = reactContext.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
@@ -39,7 +37,7 @@ internal class ReactProviderObservationContext(
         reactContext.unregisterReceiver(receiver)
     }
 
-    override fun addLifecycleListener(listener: LifecycleEventListener) {
+    override fun addLifecycleListener(listener: HostLifecycleListener) {
         reactContext.addLifecycleEventListener(listener)
         val observer = AppOpsManager.OnOpChangedListener { _, packageName ->
             if (packageName == reactContext.packageName) listener.onHostResume()
@@ -55,7 +53,7 @@ internal class ReactProviderObservationContext(
         }
     }
 
-    override fun removeLifecycleListener(listener: LifecycleEventListener) {
+    override fun removeLifecycleListener(listener: HostLifecycleListener) {
         permissionListener?.let { appOps.stopWatchingMode(it) }
         permissionListener = null
         reactContext.removeLifecycleEventListener(listener)
@@ -65,9 +63,9 @@ internal class ReactProviderObservationContext(
 internal class AndroidProviderStatusWatcher internal constructor(
     private val observationContext: AndroidProviderObservationContext,
     private val loadProviderStatus: ((LocationProviderStatus) -> Unit) -> Unit
-) : LifecycleEventListener {
+) : HostLifecycleListener {
     constructor(
-        reactContext: ReactApplicationContext,
+        reactContext: HostApplicationContext,
         locationSettings: AndroidLocationSettings
     ) : this(
         observationContext = ReactProviderObservationContext(reactContext),

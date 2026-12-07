@@ -1,0 +1,61 @@
+{
+  "name": "@react-native-nitro-geolocation/nitro-ui",
+  "version": "0.1.0",
+  "description": "Native geolocation for NitroUI",
+  "license": "MIT",
+  "type": "module",
+  "module": "src/index.tsx",
+  "types": "src/index.tsx",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./compat": "./src/compat/index.tsx",
+    "./background": "./src/background/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "ios",
+    "android/src",
+    "android/nitro-ui.gradle",
+    "android/proguard-rules.pro",
+    "nitrogen",
+    "nitro.json",
+    "Package.swift",
+    "!**/.*"
+  ],
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
+  "peerDependencies": {
+    "nitro-ui-core": ">=0.3.0 <0.5.0",
+    "react": "*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-core": "0.4.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "prepare:sources": "node materialize.mjs && nitrogen",
+    "prepack": "npm run prepare:sources",
+    "typecheck": "tsc --noEmit"
+  },
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.nitrogeolocation.HostContext"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jingjing2222/react-native-nitro-geolocation.git",
+    "directory": "hosts/nitro-ui"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  }
+}

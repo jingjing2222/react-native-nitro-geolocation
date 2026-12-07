@@ -1,0 +1,14 @@
+def moduleDirectory = buildscript.sourceFile.parentFile
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+  variant.sources.manifests.addStaticManifestFile(new File(moduleDirectory, "src/main/AndroidManifest.xml").absolutePath)
+}
+
+android {
+  defaultConfig {
+    consumerProguardFiles(new File(moduleDirectory, "proguard-rules.pro"))
+  }
+}
+
+dependencies {
+  implementation("com.google.android.gms:play-services-location:21.3.0")
+}

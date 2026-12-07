@@ -10,11 +10,10 @@ import android.os.Bundle
 import android.os.Looper
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.ReactApplicationContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-class WatchPosition(private val reactContext: ReactApplicationContext) {
+class WatchPosition(private val reactContext: HostApplicationContext) {
 
     private val watchCallbacks = ConcurrentHashMap<Int, WatchCallback>()
     private val watchIdGenerator = AtomicInteger(0)

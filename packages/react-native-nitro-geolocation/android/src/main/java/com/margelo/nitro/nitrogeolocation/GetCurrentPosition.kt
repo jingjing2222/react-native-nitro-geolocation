@@ -11,9 +11,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.ReactApplicationContext
 
-class GetCurrentPosition(private val reactContext: ReactApplicationContext) {
+class GetCurrentPosition(private val reactContext: HostApplicationContext) {
 
     fun execute(
             success: (position: CompatGeolocationResponse) -> Unit,

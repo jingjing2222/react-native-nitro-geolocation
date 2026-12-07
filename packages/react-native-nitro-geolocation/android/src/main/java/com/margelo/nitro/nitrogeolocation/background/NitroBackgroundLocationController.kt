@@ -8,7 +8,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.ReactApplicationContext
+import com.margelo.nitro.nitrogeolocation.HostApplicationContext
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.ActivityRecognition
 import com.google.android.gms.location.ActivityRecognitionResult
@@ -111,13 +111,13 @@ class NitroBackgroundLocationController private constructor(
         ::activeServiceGeneration
     )
 
-    fun checkBackgroundPermission(reactContext: ReactApplicationContext): BackgroundPermissionResult {
+    fun checkBackgroundPermission(reactContext: HostApplicationContext): BackgroundPermissionResult {
         return permissions.checkBackgroundPermission(reactContext.currentActivity)
     }
 
     fun checkBackgroundPermission(): BackgroundPermissionResult = permissions.checkBackgroundPermission()
 
-    fun requestBackgroundPermission(reactContext: ReactApplicationContext): BackgroundPermissionResult = permissions.requestBackgroundPermission(reactContext)
+    fun requestBackgroundPermission(reactContext: HostApplicationContext): BackgroundPermissionResult = permissions.requestBackgroundPermission(reactContext)
 
     fun openAppLocationSettings() = permissions.openAppLocationSettings()
 

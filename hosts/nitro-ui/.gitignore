@@ -1,0 +1,7 @@
+/android/src/
+/ios/
+/src/
+/nitrogen/
+/.build/
+/.swiftpm/
+/node_modules/
