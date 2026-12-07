@@ -1,12 +1,10 @@
 package com.margelo.nitro.nitrogeolocation
 
 import com.facebook.proguard.annotations.DoNotStrip
-import com.facebook.react.bridge.ReactApplicationContext
-import com.margelo.nitro.NitroModules
 
 @DoNotStrip
 class NitroGeolocationCompat(
-        private val reactContext: ReactApplicationContext = NitroModules.applicationContext!!
+        private val reactContext: HostApplicationContext = hostApplicationContext()
 ) : HybridNitroGeolocationCompatSpec() {
     private var configuration: CompatGeolocationConfigurationInternal =
             CompatGeolocationConfigurationInternal(

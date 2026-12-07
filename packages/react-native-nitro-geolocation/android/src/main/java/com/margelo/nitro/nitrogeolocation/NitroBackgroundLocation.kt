@@ -3,8 +3,6 @@ package com.margelo.nitro.nitrogeolocation
 import android.content.Context
 import android.location.LocationManager
 import com.facebook.proguard.annotations.DoNotStrip
-import com.facebook.react.bridge.ReactApplicationContext
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.nitrogeolocation.background.NitroBackgroundLocationController
 import com.margelo.nitro.nitrogeolocation.background.createProviderChangeBackgroundEvent
@@ -14,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 @DoNotStrip
 class NitroBackgroundLocation(
-    private val reactContext: ReactApplicationContext = NitroModules.applicationContext!!
+    private val reactContext: HostApplicationContext = hostApplicationContext()
 ) : HybridNitroBackgroundLocationSpec() {
 
     private val providerListenerTokens = ConcurrentHashMap<String, String>()

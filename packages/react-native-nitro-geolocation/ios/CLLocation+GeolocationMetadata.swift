@@ -1,5 +1,8 @@
 import CoreLocation
 import NitroModules
+#if canImport(NitroModulesCxx)
+import NitroModulesCxx
+#endif
 
 extension CLLocation {
     var nitroGeolocationMocked: Bool? {

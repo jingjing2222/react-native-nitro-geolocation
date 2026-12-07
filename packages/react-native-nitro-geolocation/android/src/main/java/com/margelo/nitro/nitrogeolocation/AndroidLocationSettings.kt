@@ -11,8 +11,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.BaseActivityEventListener
-import com.facebook.react.bridge.ReactApplicationContext
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
@@ -28,7 +26,7 @@ private const val LOCATION_SETTINGS_REQUEST_CODE = 8948
 private const val GOOGLE_LOCATION_ACCURACY_TIMEOUT_MS = 2_000L
 
 internal class AndroidLocationSettings(
-    private val reactContext: ReactApplicationContext,
+    private val reactContext: HostApplicationContext,
     private val locationManager: AndroidLocationManager,
     private val createLocationError: (LocationErrorCode, String) -> LocationError
 ) {
@@ -90,7 +88,7 @@ internal class AndroidLocationSettings(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val disposed = AtomicBoolean(false)
 
-    private val activityEventListener = object : BaseActivityEventListener() {
+    private val activityEventListener = object : HostActivityListener() {
         override fun onActivityResult(
             activity: Activity,
             requestCode: Int,
@@ -284,7 +282,7 @@ internal class AndroidLocationSettings(
         if (!locationSettingsRequestGate.beginAwaitingResolution(pendingRequest)) return
 
         try {
-            exception.startResolutionForResult(activity, LOCATION_SETTINGS_REQUEST_CODE)
+            startHostResolution(exception, activity, LOCATION_SETTINGS_REQUEST_CODE, activityEventListener)
         } catch (_: IntentSender.SendIntentException) {
             completeRequest(pendingRequest, LocationSettingsOutcome.UNAVAILABLE)
         }

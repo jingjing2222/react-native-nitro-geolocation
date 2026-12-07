@@ -5,9 +5,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.modules.core.PermissionAwareActivity
-import com.facebook.react.modules.core.PermissionListener
 
 // ===== Data Models =====
 sealed class PermissionState {
@@ -23,7 +20,7 @@ sealed class PermissionResult {
 }
 
 class RequestAuthorization(
-        private val reactContext: ReactApplicationContext,
+        private val reactContext: HostApplicationContext,
         private val onPermissionResult:
                 (PermissionResult, (() -> Unit)?, ((CompatGeolocationError) -> Unit)?) -> Unit
 ) {
@@ -53,7 +50,7 @@ class RequestAuthorization(
     private fun usesInstallTimePermissions(): Boolean =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.M
 
-    private fun hasLocationPermission(context: ReactApplicationContext): Boolean =
+    private fun hasLocationPermission(context: HostApplicationContext): Boolean =
             LOCATION_PERMISSIONS.any { permission ->
                 ContextCompat.checkSelfPermission(context, permission) ==
                         PackageManager.PERMISSION_GRANTED
@@ -107,7 +104,7 @@ class RequestAuthorization(
     private fun requestPermissionsFromActivity(activity: android.app.Activity) {
         val permissions = LOCATION_PERMISSIONS.toTypedArray()
 
-        when (val permissionAware = activity as? PermissionAwareActivity) {
+        when (val permissionAware = permissionActivity(activity)) {
             null ->
                     ActivityCompat.requestPermissions(
                             activity,
@@ -124,7 +121,7 @@ class RequestAuthorization(
     }
 
     private fun createPermissionListener() =
-            PermissionListener { requestCode, permissions, grantResults ->
+            HostPermissionListener { requestCode, permissions, grantResults ->
                 when (requestCode) {
                     PERMISSION_REQUEST_CODE -> {
                         val result = determinePermissionResult(permissions, grantResults)

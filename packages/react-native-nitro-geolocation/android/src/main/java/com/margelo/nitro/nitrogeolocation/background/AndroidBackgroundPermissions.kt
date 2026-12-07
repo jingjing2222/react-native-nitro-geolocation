@@ -12,9 +12,6 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.modules.core.PermissionAwareActivity
-import com.facebook.react.modules.core.PermissionListener
 import com.margelo.nitro.nitrogeolocation.*
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -36,7 +33,7 @@ internal class AndroidBackgroundPermissions(
         )
     }
 
-    fun requestBackgroundPermission(reactContext: ReactApplicationContext): BackgroundPermissionResult {
+    fun requestBackgroundPermission(reactContext: HostApplicationContext): BackgroundPermissionResult {
         val activity = reactContext.currentActivity
         if (activity != null) {
             val permissions = mutableListOf<String>()
@@ -151,7 +148,7 @@ internal class AndroidBackgroundPermissions(
         activity: android.app.Activity,
         permissions: Array<String>
     ) {
-        val permissionAware = activity as? PermissionAwareActivity
+        val permissionAware = permissionActivity(activity)
         val latch = CountDownLatch(1)
         var lifecycleCallbacks: android.app.Application.ActivityLifecycleCallbacks? = null
         fun finishNonPermissionAwareRequest() {
@@ -196,7 +193,7 @@ internal class AndroidBackgroundPermissions(
                 permissionAware.requestPermissions(
                     permissions,
                     9473,
-                    PermissionListener { requestCode, _, _ ->
+                    HostPermissionListener { requestCode, _, _ ->
                         if (requestCode == 9473) {
                             latch.countDown()
                             true

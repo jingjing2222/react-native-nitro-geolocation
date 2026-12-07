@@ -1,5 +1,8 @@
 import Foundation
 import NitroModules
+#if canImport(NitroModulesCxx)
+import NitroModulesCxx
+#endif
 
 internal func makeStoredLocation(_ dictionary: [String: Any]) -> StoredBackgroundLocation? {
     guard

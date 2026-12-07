@@ -1,4 +1,5 @@
 import CoreLocation
+import NitroModules
 
 class NitroGeolocationCompat: HybridNitroGeolocationCompatSpec {
     // MARK: - Properties

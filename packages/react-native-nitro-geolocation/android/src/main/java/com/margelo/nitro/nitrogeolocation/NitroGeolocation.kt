@@ -9,13 +9,9 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.facebook.proguard.annotations.DoNotStrip
-import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.modules.core.PermissionAwareActivity
-import com.facebook.react.modules.core.PermissionListener
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.location.LocationServices
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -31,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 @DoNotStrip
 class NitroGeolocation(
-    private val reactContext: ReactApplicationContext = NitroModules.applicationContext!!
+    private val reactContext: HostApplicationContext = hostApplicationContext()
 ) : HybridNitroGeolocationSpec() {
 
     // MARK: - Properties
@@ -141,7 +137,7 @@ class NitroGeolocation(
             return
         }
 
-        val permissionAware = activity as? PermissionAwareActivity
+        val permissionAware = permissionActivity(activity)
         if (permissionAware == null) {
             error?.invoke(createLocationError(
                 INTERNAL_ERROR,
@@ -652,7 +648,7 @@ class NitroGeolocation(
     }
 
     private fun createPermissionListener() =
-        PermissionListener { requestCode, _, grantResults ->
+        HostPermissionListener { requestCode, _, grantResults ->
             onPermissionResult(requestCode, grantResults)
             requestCode == PERMISSION_REQUEST_CODE
         }

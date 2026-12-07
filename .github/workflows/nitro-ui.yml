@@ -1,0 +1,70 @@
+name: NitroUI consumer
+
+on: [pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-latest
+            sdk: 0.3.0
+          - platform: ios
+            runner: xcode-27
+            sdk: 0.4.0
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Pack and typecheck the module
+        working-directory: hosts/nitro-ui
+        run: |
+          npm ci
+          npm pack --pack-destination "$RUNNER_TEMP"
+          npm run typecheck
+      - name: Install into a fresh NitroUI app
+        working-directory: ${{ runner.temp }}
+        run: |
+          bunx create-nitro-ui@${{ matrix.sdk }} GeoSmoke --no-install
+          cd GeoSmoke
+          bun add "$RUNNER_TEMP"/react-native-nitro-geolocation-nitro-ui-*.tgz
+          bun add --dev nitro-ui-harness@${{ matrix.sdk }}
+          cp "$GITHUB_WORKSPACE"/tests/nitro-ui/*.harness.ts .
+          python3 "$GITHUB_WORKSPACE/scripts/configure-nitro-ui-test-app.py"
+          bun run nitro-ui prepare
+      - name: Build the app
+        working-directory: ${{ runner.temp }}/GeoSmoke
+        run: |
+          if [ "${{ matrix.platform }}" = android ]; then
+            bun run android --build-only --abi x86_64
+          else
+            bun run ios --build-only
+          fi
+      - name: Run NitroUI tests on iOS Simulator
+        if: matrix.platform == 'ios'
+        run: bash scripts/test-nitro-ui.sh ios
+      - name: Enable KVM
+        if: matrix.platform == 'android'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run NitroUI tests on Android Emulator
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash scripts/test-nitro-ui.sh android
