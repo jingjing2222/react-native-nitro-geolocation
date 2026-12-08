@@ -34,6 +34,7 @@ namespace margelo::nitro::nitrogeolocation {
     FUSED      SWIFT_NAME(fused) = 2,
     GPS      SWIFT_NAME(gps) = 3,
     NETWORK      SWIFT_NAME(network) = 4,
+    ACCESSORY      SWIFT_NAME(accessory) = 5,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitrogeolocation
@@ -51,6 +52,7 @@ namespace margelo::nitro {
         case hashString("fused"): return margelo::nitro::nitrogeolocation::LocationProviderUsed::FUSED;
         case hashString("gps"): return margelo::nitro::nitrogeolocation::LocationProviderUsed::GPS;
         case hashString("network"): return margelo::nitro::nitrogeolocation::LocationProviderUsed::NETWORK;
+        case hashString("accessory"): return margelo::nitro::nitrogeolocation::LocationProviderUsed::ACCESSORY;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum LocationProviderUsed - invalid value!");
       }
@@ -62,6 +64,7 @@ namespace margelo::nitro {
         case margelo::nitro::nitrogeolocation::LocationProviderUsed::FUSED: return JSIConverter<std::string>::toJSI(runtime, "fused");
         case margelo::nitro::nitrogeolocation::LocationProviderUsed::GPS: return JSIConverter<std::string>::toJSI(runtime, "gps");
         case margelo::nitro::nitrogeolocation::LocationProviderUsed::NETWORK: return JSIConverter<std::string>::toJSI(runtime, "network");
+        case margelo::nitro::nitrogeolocation::LocationProviderUsed::ACCESSORY: return JSIConverter<std::string>::toJSI(runtime, "accessory");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert LocationProviderUsed to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -78,6 +81,7 @@ namespace margelo::nitro {
         case hashString("fused"):
         case hashString("gps"):
         case hashString("network"):
+        case hashString("accessory"):
           return true;
         default:
           return false;

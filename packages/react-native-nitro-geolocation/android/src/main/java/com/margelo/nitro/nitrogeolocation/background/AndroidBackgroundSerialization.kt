@@ -250,6 +250,7 @@ internal fun LocationProviderUsed.jsValue(): String {
         LocationProviderUsed.PASSIVE -> "passive"
         LocationProviderUsed.FUSED -> "fused"
         LocationProviderUsed.UNKNOWN -> "unknown"
+        LocationProviderUsed.ACCESSORY -> "accessory"
     }
 }
 

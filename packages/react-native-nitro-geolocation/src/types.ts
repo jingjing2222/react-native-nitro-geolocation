@@ -11,7 +11,9 @@ export type LocationProviderUsed =
   | "gps"
   | "network"
   | "passive"
-  | "unknown";
+  | "unknown"
+  /** iOS only: CoreLocation reports that an external accessory, such as a CarPlay vehicle, produced the fix. */
+  | "accessory";
 export type NullableDouble = number | null;
 export type AndroidAccuracyPreset = "high" | "balanced" | "low" | "passive";
 export type AndroidGranularity = "permission" | "coarse" | "fine";

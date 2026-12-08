@@ -14,6 +14,11 @@ extension CLLocation {
     }
 
     var nitroGeolocationProvider: LocationProviderUsed {
+        // A fix produced by an external accessory, e.g. a CarPlay vehicle's own GPS
+        if #available(iOS 15.0, *), sourceInformation?.isProducedByAccessory == true {
+            return .accessory
+        }
+
         return .unknown
     }
 
