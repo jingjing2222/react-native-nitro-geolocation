@@ -12,6 +12,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
     private let optionsKey = "nitro.background.options"
     var options: BackgroundLocationOptions?
     private var state: BackgroundLocationState = .idle
+    var lastError: LocationError?
     var isRunning = false
     var eventListeners: [String: (BackgroundEventEnvelope) -> Void] = [:]
     var locationListeners: [String: (BackgroundLocation) -> Void] = [:]
@@ -168,6 +169,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                     self.lastSyncAt = 0
                     self.isRunning = false
                     self.state = .idle
+                    self.lastError = nil
                     self.storedLocations.removeAll()
                     self.storedEvents.removeAll()
                     self.geofences.removeAll()
@@ -198,6 +200,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                 let snapshot = self.withStoreLock {
                     (
                         state: self.state,
+                        lastError: self.lastError,
                         isRunning: self.isRunning,
                         isConfigured: self.options != nil,
                         significantChangesEnabled: self.options?.trackingMode == .significantchanges ||
@@ -232,7 +235,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                         allowsBackgroundLocationUpdates: self.manager?.allowsBackgroundLocationUpdates ?? false,
                         significantChangesEnabled: snapshot.significantChangesEnabled
                     ),
-                    lastError: nil
+                    lastError: snapshot.lastError
                 )
             }
         }
@@ -396,15 +399,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                 for index in self.storedEvents.indices
                 where idSet.contains(self.storedEvents[index].id) &&
                     !self.storedEvents[index].deliveredToJS {
-                    let event = self.storedEvents[index]
-                    self.storedEvents[index] = StoredBackgroundEventEnvelope(
-                        event: event.event,
-                        createdAt: event.createdAt,
-                        id: event.id,
-                        type: event.type,
-                        timestamp: event.timestamp,
-                        deliveredToJS: true
-                    )
+                    self.storedEvents[index] = self.storedEvents[index].markingDelivered()
                     changed = true
                 }
                 if changed {

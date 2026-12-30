@@ -12,6 +12,7 @@ import {
   getRegisteredGeofences,
   getStoredBackgroundEvents,
   getStoredBackgroundLocations,
+  markStoredBackgroundEventsDelivered,
   removeGeofences,
   requestBackgroundPermission,
   resetBackgroundLocation,
@@ -606,6 +607,28 @@ export const useLongRunBackgroundScenario = () => {
         next.geofenceExitEvents > 0 &&
         next.orderedGeofenceTransitionProof &&
         isTimestampAtOrAfter(next.lastEventAt, next.backgroundProofAfter);
+      if (passed) {
+        const [row] = await getStoredBackgroundEvents({
+          types: ["geofence"],
+          includeDelivered: true,
+          limit: 1
+        });
+        if (!row) throw new Error("Missing stored geofence event");
+        await markStoredBackgroundEventsDelivered([row.id]);
+        const rows = await getStoredBackgroundEvents({
+          types: ["geofence"],
+          includeDelivered: true
+        });
+        const marked = rows.find(({ id }) => id === row.id);
+        if (
+          !marked?.deliveredToJS ||
+          !marked.event.deliveredToJS ||
+          marked.event.id !== row.id ||
+          marked.event.type !== "geofence"
+        ) {
+          throw new Error("Geofence delivery flags or payload did not match");
+        }
+      }
       setResult(
         "iosDrain",
         createScenarioResult(
