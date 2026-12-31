@@ -162,6 +162,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
         return Promise.async {
             self.withLifecycleLock {
                 self.stopLocationSession()
+                self.stopMonitoringGeofences(nil)
                 self.withStoreLock {
                     self.storeGeneration &+= 1
                     self.options = nil
@@ -178,7 +179,6 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                 self.runOnMainSync {
                     self.manager?.stopUpdatingLocation()
                     self.manager?.stopMonitoringSignificantLocationChanges()
-                    self.manager?.monitoredRegions.forEach { self.manager?.stopMonitoring(for: $0) }
                     self.manager?.delegate = nil
                     self.manager = nil
                     self.delegate = nil
@@ -419,17 +419,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                 let sanitized = regions.map(sanitizedGeofence)
                 self.runOnMainSync {
                     for region in sanitized {
-                        let circular = CLCircularRegion(
-                            center: CLLocationCoordinate2D(
-                                latitude: region.latitude,
-                                longitude: region.longitude
-                            ),
-                            radius: region.radius,
-                            identifier: region.identifier
-                        )
-                        circular.notifyOnEntry = region.notifyOnEntry ?? true
-                        circular.notifyOnExit = region.notifyOnExit ?? true
-                        self.manager?.startMonitoring(for: circular)
+                        self.manager?.startMonitoring(for: self.circularRegion(region))
                     }
                 }
                 let sanitizedIdentifiers = Set(sanitized.map(\.identifier))
@@ -444,27 +434,39 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
         }
     }
 
+    private func circularRegion(_ region: GeofenceRegion) -> CLCircularRegion {
+        let circular = CLCircularRegion(
+            center: CLLocationCoordinate2D(latitude: region.latitude, longitude: region.longitude),
+            radius: region.radius,
+            identifier: region.identifier
+        )
+        circular.notifyOnEntry = region.notifyOnEntry ?? true
+        circular.notifyOnExit = region.notifyOnExit ?? true
+        return circular
+    }
+
+    // Core Location shares monitoredRegions across every manager in the app.
+    // Stop only our persisted regions, even before the first request after a relaunch.
+    private func stopMonitoringGeofences(_ identifiers: Set<String>?) {
+        let regions = withStoreLock {
+            geofences.filter { identifiers?.contains($0.identifier) ?? true }
+        }
+        guard !regions.isEmpty else { return }
+        runOnMainSync {
+            let manager = self.manager ?? CLLocationManager()
+            for region in regions {
+                manager.stopMonitoring(for: self.circularRegion(region))
+            }
+        }
+    }
+
     func removeGeofences(identifiers: [String]?) throws -> Promise<Void> {
         return Promise.async {
             self.withLifecycleLock {
-                guard let identifiers else {
-                    self.runOnMainSync {
-                        self.manager?.monitoredRegions.forEach { self.manager?.stopMonitoring(for: $0) }
-                    }
-                    self.withStoreLock {
-                        self.geofences.removeAll()
-                        self.persistGeofences()
-                    }
-                    return
-                }
-                let identifierSet = Set(identifiers)
-                self.runOnMainSync {
-                    self.manager?.monitoredRegions
-                        .filter { identifierSet.contains($0.identifier) }
-                        .forEach { self.manager?.stopMonitoring(for: $0) }
-                }
+                let selected = identifiers.map { Set($0) }
+                self.stopMonitoringGeofences(selected)
                 self.withStoreLock {
-                    self.geofences.removeAll { identifierSet.contains($0.identifier) }
+                    self.geofences.removeAll { selected?.contains($0.identifier) ?? true }
                     self.persistGeofences()
                 }
             }

@@ -32,12 +32,21 @@ names = ['setConfiguration', 'requestPermission', 'initializeLocationManagerIfNe
          'requestSystemPermission', 'enableBackgroundLocationUpdatesIfNeeded']
 methods = '\n\n'.join(method(source, name) for name in names)
 methods += '\n' + method((ROOT / 'packages/react-native-nitro-geolocation/ios/NitroGeolocation+CurrentPosition.swift').read_text(), 'runLocationOperationOnMain')
-harness = (ROOT / 'tests/ios/IOSBackgroundConfigurationContract.swift').read_text().replace('// PRODUCTION_METHODS', methods)
 env = dict(os.environ)
 env.setdefault('DEVELOPER_DIR', '/Applications/Xcode.app/Contents/Developer')
-with tempfile.TemporaryDirectory(prefix='nitro-background-') as directory:
-    swift = Path(directory) / 'Contract.swift'
-    binary = Path(directory) / 'contract'
-    swift.write_text(harness)
-    subprocess.run(['xcrun', 'swiftc', '-parse-as-library', str(swift), '-o', str(binary)], env=env, check=True)
-    raise SystemExit(subprocess.run([str(binary)], env=env).returncode)
+
+
+def run_contract(name, methods):
+    template = (ROOT / 'tests/ios' / f'{name}.swift').read_text()
+    with tempfile.TemporaryDirectory(prefix='nitro-background-') as directory:
+        swift = Path(directory) / 'Contract.swift'
+        binary = Path(directory) / 'contract'
+        swift.write_text(template.replace('// PRODUCTION_METHODS', methods))
+        subprocess.run(['xcrun', 'swiftc', '-parse-as-library', str(swift), '-o', str(binary)], env=env, check=True)
+        subprocess.run([str(binary)], env=env, check=True)
+
+
+run_contract('IOSBackgroundConfigurationContract', methods)
+tracking = (ROOT / 'packages/react-native-nitro-geolocation/ios/NitroBackgroundLocation.swift').read_text()
+names = ['resetBackgroundLocation', 'circularRegion', 'stopMonitoringGeofences', 'removeGeofences']
+run_contract('IOSBackgroundGeofenceContract', '\n\n'.join(method(tracking, name) for name in names))

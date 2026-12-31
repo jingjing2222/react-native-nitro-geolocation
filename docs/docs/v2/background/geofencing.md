@@ -31,8 +31,12 @@ await removeGeofences(['office']);
 ```
 
 `sub.remove()` detaches this JavaScript listener but leaves native monitoring in
-place. `removeGeofences()` unregisters the named native regions; call it only
-when the product should stop monitoring them.
+place. Pass specific identifiers to `removeGeofences(ids)`, or call
+`removeGeofences()` to unregister all regions stored by this package.
+
+Use identifiers unique across your app because iOS shares region monitoring
+across location managers. On iOS, removal and reset affect only regions saved by
+this package, even after relaunch and before starting a new tracking session.
 
 `notifyOnDwell` is Android-only. iOS region monitoring supports enter and exit.
 
