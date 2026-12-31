@@ -8,7 +8,6 @@ MAESTRO_BIN="${MAESTRO:-maestro}"
 NODE_BIN="${NODE:-node}"
 OUTPUT_DIR="${NOTIFICATION_ACTION_OUTPUT_DIR:-$(mktemp -d /tmp/nitro-notification-actions.XXXXXX)}"
 mkdir -p "$OUTPUT_DIR"
-DEVICE_XML="/sdcard/nitro-notification-actions-ui.xml"
 
 adb_device() {
   if [[ -n "${ANDROID_SERIAL:-}" ]]; then
@@ -30,18 +29,26 @@ run_flow() {
 }
 
 ui_center() {
-  local attempt coordinates
-  # Android can defer displaying a new foreground-service notification. Read
-  # fresh hierarchies until the actual label is present before targeting it.
+  "$NODE_BIN" "$SCRIPT_DIR/android-ui-text-center.mjs" "$1" 2>/dev/null
+}
+
+tap_notification_action() {
+  local attempt xml title coordinates x y
   for attempt in {1..10}; do
-    if [[ "$1" == "Background tracking active" ]]; then
-      adb_device shell cmd statusbar expand-notifications
-    fi
-    adb_device shell uiautomator dump "$DEVICE_XML" >/dev/null
-    if coordinates="$(adb_device exec-out cat "$DEVICE_XML" |
-      "$NODE_BIN" "$SCRIPT_DIR/android-ui-text-center.mjs" "$1" 2>/dev/null)"; then
-      printf '%s\n' "$coordinates"
-      return
+    adb_device shell cmd statusbar expand-notifications
+    # The card can stay expanded after an action. Read both labels from the
+    # same fresh hierarchy and only swipe when the button isn't visible yet.
+    if xml="$(adb_device exec-out uiautomator dump /dev/tty)" &&
+      [[ "$xml" == *"</hierarchy>"* ]] &&
+      title="$(ui_center "Background tracking active" <<<"$xml")"; then
+      if coordinates="$(ui_center "$1" <<<"$xml")"; then
+        read -r x y <<<"$coordinates"
+        echo "Tapping '$1' on attempt $attempt/10"
+        adb_device shell input tap "$x" "$y"
+        return
+      fi
+      read -r x y <<<"$title"
+      adb_device shell input swipe "$x" "$y" "$x" "$SWIPE_END_Y" 500
     fi
     sleep 1
   done
@@ -49,22 +56,8 @@ ui_center() {
   return 1
 }
 
-tap_notification_action() {
-  local title_x title_y action_x action_y coordinates
-  adb_device shell cmd statusbar expand-notifications
-  coordinates="$(ui_center "Background tracking active")"
-  read -r title_x title_y <<< "$coordinates"
-  # Expand the observed LOW-importance card, independent of other notifications.
-  adb_device shell input swipe "$title_x" "$title_y" "$title_x" "$SWIPE_END_Y" 500
-  coordinates="$(ui_center "$1")"
-  read -r action_x action_y <<< "$coordinates"
-  adb_device shell input tap "$action_x" "$action_y"
-  adb_device shell cmd statusbar collapse
-}
-
 cleanup() {
   adb_device shell cmd statusbar collapse >/dev/null 2>&1 || true
-  adb_device shell rm -f "$DEVICE_XML" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -79,7 +72,9 @@ adb_device shell cmd statusbar collapse
 run_flow notification-actions-android
 tap_notification_action "Mark E2E checkpoint"
 tap_notification_action "Pause E2E action"
+adb_device shell cmd statusbar collapse
 run_flow notification-actions-android-verify
 tap_notification_action "Stop E2E tracking"
+adb_device shell cmd statusbar collapse
 run_flow notification-actions-android-stopped
 echo "Notification action UI, live/stored delivery, and native Stop passed. Artifacts: $OUTPUT_DIR"

@@ -31,6 +31,16 @@ printf '%s\n' "$*" >>"$FAKE_ADB_LOG"
 case "$*" in
   "shell cmd location is-location-enabled") echo true ;;
   "-s emulator-5554 shell getprop ro.kernel.qemu") echo 1 ;;
+  "-s emulator-5554 shell wm size") echo "Physical size: 1080x2400" ;;
+  "-s emulator-5554 exec-out uiautomator dump /dev/tty")
+    # The first swipe is lost. Once expanded, the next action is already visible.
+    echo '<hierarchy><node text="Background tracking active" bounds="[10,20][30,40]"/>'
+    if [[ "$(grep -c 'shell input swipe' "$FAKE_ADB_LOG" || true)" -ge 2 ]]; then
+      echo '<node text="Mark E2E checkpoint" bounds="[10,60][30,80]"/>'
+      echo '<node text="Pause E2E action" bounds="[30,60][50,80]"/>'
+      echo '<node text="Stop E2E tracking" bounds="[50,60][70,80]"/>'
+    fi
+    echo '</hierarchy>' ;;
   "-s emulator-5554 shell cmd package resolve-activity "*)
     if [[ "${FAKE_HOME_RESULT:-}" == fallback ]]; then
       echo "com.android.settings/.FallbackHome"
@@ -172,6 +182,20 @@ fi
 run_case without-serial ""
 run_case with-serial "emulator-5554"
 run_case fresh "emulator-5554" --stop-android-app nitrogeolocation.example
+
+NODE="$(command -v node)" PATH="$TEST_ROOT/bin:$PATH" ANDROID_SERIAL=emulator-5554 \
+  ADB="$TEST_ROOT/bin/adb" FAKE_ADB_LOG="$TEST_ROOT/notification.log" \
+  MAESTRO="$TEST_ROOT/bin/maestro-recorder" FAKE_MAESTRO_LOG="$TEST_ROOT/notification-flows.log" \
+  NOTIFICATION_ACTION_OUTPUT_DIR="$TEST_ROOT/notification" \
+  "$SCRIPT_DIR/test-notification-actions-android.sh" >/dev/null
+grep 'shell input' "$TEST_ROOT/notification.log" >"$TEST_ROOT/gestures.log"
+diff -u - "$TEST_ROOT/gestures.log" <<'EXPECTED'
+-s emulator-5554 shell input swipe 20 30 20 2160 500
+-s emulator-5554 shell input swipe 20 30 20 2160 500
+-s emulator-5554 shell input tap 20 70
+-s emulator-5554 shell input tap 40 70
+-s emulator-5554 shell input tap 60 70
+EXPECTED
 
 if grep -Fq 'force-stop' "$TEST_ROOT"/{without-serial,with-serial}/adb.log; then
   echo "A stateful flow must leave the running app alone" >&2
