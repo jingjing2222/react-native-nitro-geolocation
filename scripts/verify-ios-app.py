@@ -17,6 +17,8 @@ def verify(app, variant):
         "background": {"NitroGeolocationBackgroundAutolinking", "NitroBackgroundLocation"},
     }
     expected["both"] = expected["core"] | expected["background"]
+    # In 2.x a single registration class provided all three objects.
+    expected["v2"] = expected["core"] | {"NitroBackgroundLocation"}
     if variant not in expected:
         raise ValueError(f"Unrecognized consumer variant: {variant}")
 

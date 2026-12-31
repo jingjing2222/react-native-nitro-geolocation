@@ -74,3 +74,6 @@ dist
 .vitest
 
 evidence
+
+# Python verification scripts
+__pycache__/

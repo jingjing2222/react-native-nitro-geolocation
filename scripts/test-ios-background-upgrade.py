@@ -7,6 +7,10 @@ import os
 from pathlib import Path
 import plistlib
 import subprocess
+import sys
+import time
+
+from background_upgrade import index_records, verify
 
 BUNDLE_ID = "nitrogeolocation.example"
 FLOWS = Path(__file__).resolve().parents[1] / "examples/v0.81.1/.maestro"
@@ -25,37 +29,34 @@ def new_device():
     raise RuntimeError("Install an iPhone simulator runtime to run the migration test")
 
 
+def read_drain(preferences, timeout=15):
+    # The UI has confirmed the geofence acknowledgement. The preferences
+    # daemon can still be writing it to disk after the app has terminated.
+    started = time.monotonic()
+    while True:
+        try:
+            with preferences.open("rb") as f:
+                prefs = plistlib.load(f)
+        except FileNotFoundError:
+            prefs = {}
+        events = prefs.get("nitro.background.events", [])
+        elapsed = time.monotonic() - started
+        if any(row["type"] == "geofence" and row["deliveredToJS"] for row in events):
+            print(f"Geofence acknowledgement on disk after {elapsed:.2f}s", flush=True)
+            return prefs
+        if elapsed >= timeout:
+            raise AssertionError("The acknowledged geofence event did not reach disk")
+        time.sleep(0.25)
+
+
 def snapshot(device):
     data = Path(simctl("get_app_container", device, BUNDLE_ID, "data"))
-    preferences = data / "Library/Preferences" / f"{BUNDLE_ID}.plist"
-    with preferences.open("rb") as f:
-        prefs = plistlib.load(f)
-    records = {}
-    for key, identity in [("locations", "id"), ("events", "id"), ("geofences", "identifier")]:
-        rows = prefs[f"nitro.background.{key}"]
-        records[key] = {row[identity]: row for row in rows}
-        if not rows or len(records[key]) != len(rows):
-            raise AssertionError(f"Missing or duplicate {key} in the persisted queue")
-    if not any(not row["synced"] for row in records["locations"].values()):
-        raise AssertionError("The test needs at least one unsynced location")
-    if not any(row["deliveredToJS"] for row in records["events"].values()):
-        raise AssertionError("The test needs an acknowledged event")
+    prefs = read_drain(data / "Library/Preferences" / f"{BUNDLE_ID}.plist")
     if not prefs.get("nitro.background.options"):
         raise AssertionError("Tracking options were lost")
-    print("Recovered", {key: len(rows) for key, rows in records.items()}, flush=True)
-    return records
-
-
-def verify(previous, current):
-    for key, rows in previous.items():
-        for identifier, row in rows.items():
-            recovered = current[key][identifier]
-            # The drain flow can acknowledge another event, but cannot undo delivery.
-            expected = dict(row)
-            if key == "events" and recovered["deliveredToJS"]:
-                expected["deliveredToJS"] = True
-            if recovered != expected:
-                raise AssertionError(f"Stored {key} payload changed for {identifier}")
+    return index_records({
+        key: prefs[f"nitro.background.{key}"] for key in ("locations", "events", "geofences")
+    })
 
 
 def main():
@@ -63,15 +64,14 @@ def main():
     parser.add_argument("v2", type=Path, help="2.x Release simulator .app")
     parser.add_argument("v3", type=Path, help="3.x Release simulator .app")
     args = parser.parse_args()
-    binaries = []
-    for app in (args.v2, args.v3):
+    for app, variant in [(args.v2, "v2"), (args.v3, "both")]:
         with (app / "Info.plist").open("rb") as f:
             info = plistlib.load(f)
         if info["CFBundleIdentifier"] != BUNDLE_ID or info["DTPlatformName"] != "iphonesimulator":
             parser.error("Use simulator builds of the v0.81.1 example")
-        binaries.append(app / info["CFBundleExecutable"])
-    if binaries[0].read_bytes() == binaries[1].read_bytes():
-        parser.error("Provide different native builds")
+        subprocess.run([
+            sys.executable, str(Path(__file__).with_name("verify-ios-app.py")), str(app), variant,
+        ], check=True)
 
     device = new_device()
     try:

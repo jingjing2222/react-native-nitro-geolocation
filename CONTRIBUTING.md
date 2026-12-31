@@ -65,8 +65,9 @@ Nitro bindings. Commit the generated files.
   `scripts/test-android-background-upgrade.sh /path/to/v2.apk /path/to/v3.apk`.
   The script uses a temporary Android 34 Google APIs emulator, installs both
   versions in place and checks location history, Headless JS delivery and
-  geofence transitions after each install. Set `ANDROID_EMULATOR_PORT` if
-  port 5588 is already in use.
+  geofence transitions after each install. It uses `su 0` on the temporary
+  userdebug image to snapshot private SQLite records and compare IDs, delivery
+  flags and sync state. Set `ANDROID_EMULATOR_PORT` if port 5588 is busy.
 
 ## Documentation & examples
 
