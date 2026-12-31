@@ -17,6 +17,17 @@ const formatBoolean = (value: boolean | undefined) => {
   return value ? "enabled" : "disabled";
 };
 
+function providerFlag(label: string, value: boolean | undefined, id: string) {
+  if (value == null) return [];
+  return [
+    {
+      label,
+      value: formatBoolean(value),
+      testID: `provider-status-watcher-${id}`
+    }
+  ];
+}
+
 export default function ProviderStatusWatcherScreen() {
   const tokenRef = useRef<string | null>(null);
   const [status, setStatus] = useState<LocationProviderStatus | null>(null);
@@ -85,25 +96,17 @@ export default function ProviderStatusWatcherScreen() {
               testID: "provider-status-watcher-services"
             },
             {
-              label: "Background",
-              value: formatBoolean(status?.iosBackgroundModeEnabled),
-              testID: "provider-status-watcher-background"
-            },
-            {
               label: "Authorization",
               value: status?.authorizationStatus ?? "unknown",
               testID: "provider-status-watcher-authorization"
             },
-            {
-              label: "GPS",
-              value: formatBoolean(status?.gpsAvailable),
-              testID: "provider-status-watcher-gps"
-            },
-            {
-              label: "Network",
-              value: formatBoolean(status?.networkAvailable),
-              testID: "provider-status-watcher-network"
-            }
+            ...providerFlag(
+              "iOS background mode",
+              status?.iosBackgroundModeEnabled,
+              "background"
+            ),
+            ...providerFlag("GPS", status?.gpsAvailable, "gps"),
+            ...providerFlag("Network", status?.networkAvailable, "network")
           ]}
         />
         <ScenarioButton
