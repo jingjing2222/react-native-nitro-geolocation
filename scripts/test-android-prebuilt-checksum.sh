@@ -60,6 +60,18 @@ run_prebuilt_task
 test "$(<"$OUTPUT_SO")" = "native-v1"
 test ! -e "$(dirname "$OUTPUT_SO")/libNitroModules.so"
 
+# A packed pre-release checkout still carries the 2.x package version.
+# It must not reuse a matching download cache from the bundled implementation.
+if [[ "$SCHEME" == NitroGeolocation && "$VERSION" == 2.* ]]; then
+  "$ANDROID_DIR/gradlew" -p "$ANDROID_DIR" ":$ANDROID_PROJECT:tasks" --all --console=plain \
+    "-P${SCHEME}_usePrebuilt=true" "-P${SCHEME}_prebuiltCacheDir=$CACHE_DIR" \
+    "-P${SCHEME}_prebuiltUrlBase=https://example.invalid" > "$TEST_ROOT/bundled.log"
+  if grep -q "^prepare${SCHEME}Prebuilt" "$TEST_ROOT/bundled.log"; then
+    echo "The foreground module accepted a legacy prebuilt" >&2
+    exit 1
+  fi
+fi
+
 rm -rf -- "$RELEASE_DIR"
 run_prebuilt_task --rerun-tasks
 test "$(<"$OUTPUT_SO")" = "native-v1"

@@ -99,6 +99,7 @@ def isNitroGeolocationSourceCheckout() {
 
 def packageJson = new groovy.json.JsonSlurper().parse(file("../package.json"))
 def packageVersion = packageJson.version
+def splitRelease = packageVersion.tokenize(".").first().toInteger() >= 3
 def prebuiltTag = "react-native-nitro-geolocation@${packageVersion}"
 def encodedPrebuiltTag = java.net.URLEncoder.encode(prebuiltTag, "UTF-8").replace("+", "%20")
 def prebuiltAssetName = "react-native-nitro-geolocation-${packageVersion}-android.aar"
@@ -108,9 +109,10 @@ def prebuiltUrlBase = getNitroGeolocationStringProperty(
 )
 def prebuiltUrl = "${prebuiltUrlBase}/${prebuiltAssetName}"
 def prebuiltChecksumUrl = "${prebuiltUrl}.sha256"
+def cacheVersion = splitRelease ? packageVersion : "split-preview/${packageVersion}"
 def prebuiltCacheDir = new File(getNitroGeolocationStringProperty(
   "prebuiltCacheDir",
-  new File(gradle.gradleUserHomeDir, "caches/react-native-nitro-geolocation/${packageVersion}").path
+  new File(gradle.gradleUserHomeDir, "caches/react-native-nitro-geolocation/${cacheVersion}").path
 ))
 def prebuiltAarFile = new File(prebuiltCacheDir, prebuiltAssetName)
 def prebuiltChecksumFile = new File(prebuiltCacheDir, "${prebuiltAssetName}.sha256")
@@ -149,7 +151,11 @@ def extractNitroGeolocationPrebuilt = {
   }
 }
 
-def shouldAttemptPrebuilt = getNitroGeolocationBooleanProperty("usePrebuilt", !isNitroGeolocationSourceCheckout())
+// Before Changesets versions this checkout, a 2.x download would also register
+// background tracking. Only the local packaging test supplies a split 2.x AAR.
+def localArchive = prebuiltUrlBase.startsWith("file://")
+def shouldAttemptPrebuilt = (splitRelease || localArchive) &&
+  getNitroGeolocationBooleanProperty("usePrebuilt", !isNitroGeolocationSourceCheckout())
 if (shouldAttemptPrebuilt && !isAndroidPrebuiltAbiCompatible()) {
   logger.lifecycle(
     "[NitroGeolocation] Android prebuilt disabled for React Native ${consumerReactNativeVersion ?: 'unknown'} " +

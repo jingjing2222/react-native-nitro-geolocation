@@ -128,6 +128,11 @@ async function prepare() {
       artifactRoot = path.resolve(localArtifacts);
     } else {
       const version = packageJson.version;
+      if (Number.parseInt(version, 10) < 3) {
+        throw new Error(
+          "2.x releases include background tracking. Set NITRO_GEOLOCATION_SPM_ARTIFACTS_DIR to the locally built split frameworks."
+        );
+      }
       const tag = encodeURIComponent(`${packageJson.name}@${version}`);
       const assetName = `react-native-nitro-geolocation-${version}-ios-spm.xcframeworks.zip`;
       const defaultBase = `https://github.com/jingjing2222/react-native-nitro-geolocation/releases/download/${tag}`;

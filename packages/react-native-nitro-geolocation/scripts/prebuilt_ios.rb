@@ -61,6 +61,10 @@ module NitroGeolocationPrebuiltIOS
   def prebuilt_abi_compatible?(package_dir)
     package = JSON.parse(File.read(File.join(package_dir, "package.json")))
 
+    # Changesets leaves 2.x in a packed checkout until the first split release.
+    # Those published frameworks also register the background module.
+    return false if package.fetch("version").to_i < 3
+
     bundled_react_native_version = package.dig("devDependencies", "react-native")
     bundled_nitro_modules_version = package.dig("devDependencies", "react-native-nitro-modules")
 

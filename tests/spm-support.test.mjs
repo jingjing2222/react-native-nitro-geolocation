@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -50,6 +50,46 @@ test("SwiftPM checksum parser rejects malformed and mismatched sidecars", () => 
     () => expectedChecksum(`${checksum} other.zip`, "artifact.zip"),
     /different asset/
   );
+});
+
+test("the foreground SwiftPM installer refuses bundled 2.x releases", async () => {
+  const checkout = await mkdtemp(path.join(os.tmpdir(), "spm-split-test-"));
+  try {
+    const manifest = JSON.parse(
+      await readFile(path.join(packageDir, "package.json"), "utf8")
+    );
+    manifest.version = "2.1.1";
+    await writeFile(
+      path.join(checkout, "package.json"),
+      JSON.stringify(manifest)
+    );
+    await cp(path.join(packageDir, "spm"), path.join(checkout, "spm"), {
+      recursive: true
+    });
+    await cp(
+      path.join(packageDir, "Package.swift"),
+      path.join(checkout, "Package.swift")
+    );
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [path.join(checkout, "spm/ensure-artifacts.cjs")],
+          {
+            env: {
+              ...process.env,
+              NITRO_GEOLOCATION_SPM_ARTIFACTS_DIR: "",
+              NITRO_GEOLOCATION_SPM_CACHE_DIR: path.join(checkout, "cache"),
+              NITRO_GEOLOCATION_SPM_PREBUILT_URL_BASE: "file:///unused"
+            },
+            stdio: "pipe"
+          }
+        ),
+      /2\.x releases include background tracking/
+    );
+  } finally {
+    await rm(checkout, { recursive: true, force: true });
+  }
 });
 
 test("SwiftPM artifact preparation creates a complete isolated package", async () => {
