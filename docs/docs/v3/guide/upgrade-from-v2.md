@@ -64,9 +64,22 @@ Keep the same application ID and signing identity for in-place updates.
 | `requestLocationSettingsDetailed(options)` | Use `requestLocationSettings(options)` and inspect `outcome`. |
 | `status.backgroundModeEnabled` | Read `iosBackgroundModeEnabled` for the iOS app setting and `authorizationStatus` for the grant. |
 | `needsSettingsRedirect` or `canRequestBackgroundInline` | Use [`nextAction`](../background/permissions.md). Explain settings access and call `openAppLocationSettings()` from a user action. |
-| Background `ios.useSignificantChanges` | Set `trackingMode: "significantChanges"`. Configure activity detection separately when needed. |
+| Background `ios.useSignificantChanges: true` | Set `trackingMode: "significantChanges"` on iOS. Keep the existing Android tracking mode. |
 | `startActivityRecognition({ stopOnStill, minimumConfidence })` | Move these options to `BackgroundLocationOptions.activityRecognition`. The [standalone call](../background/activity-recognition.md) starts detection and only accepts `interval` in milliseconds on Android. iOS schedules its own updates. |
 | `android.requestIgnoreBatteryOptimizations` | Read `status.android?.isIgnoringBatteryOptimizations` from `getBackgroundLocationStatus()`. Let the user decide whether to change the system setting. |
+
+When displaying [provider status](./api.md#watch-provider-status), read the
+authorization scope on both platforms. On Android 10 and later, granting
+background access changes `whenInUse` to `always`. On iOS,
+`iosBackgroundModeEnabled` can be true even when authorization is `denied`.
+Omit that field from Android screens.
+
+If your iOS app combined `activityAware` with `useSignificantChanges: true`,
+set `activityRecognition.enabled` to `true` alongside the new tracking mode.
+Set `activityRecognition.stopOnStill` to `true` to keep the old default of
+pausing while stationary. Preserve an explicit `false` and any existing
+`minimumConfidence` value. Restoring saved 2.x options applies this conversion
+automatically.
 
 Configuration and start failures reject their promises. Handle both with
 `try/catch` or `.catch()`.
