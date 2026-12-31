@@ -1,5 +1,12 @@
 # react-native-nitro-geolocation
 
+## 2.1.1
+
+### Patch Changes
+
+- 28e0d26: Fix Android builds with Kotlin 2.5, which rejects a bare `return` in an expression-body function without an explicit return type.
+- 1a3b51e: Keep both delivery flags in sync when acknowledging stored iOS background events. Report active iOS location errors to the unified listener and `status.lastError` as well as the error listener. Background diagnostics no longer flag an empty location queue as a failure. On iOS, removing geofences or resetting tracking unregisters only regions stored by this package, including after app relaunch.
+
 ## 2.1.0
 
 ### Minor Changes
