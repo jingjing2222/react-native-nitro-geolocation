@@ -55,9 +55,9 @@ appId: nitrogeolocation.example
 
 - tapOn:
     id: "e2e-action-issue-119-run-button"
+# The example's own description also contains "allow" before the dialog opens.
 - tapOn:
-    text: ".*(While using the app|앱 사용 중에만 허용|Allow).*"
-    optional: true
+    id: ".*permission_allow(_foreground_only)?_button"
 - extendedWaitUntil:
     visible: "Issue 119: passed"
     timeout: 15000

@@ -187,15 +187,6 @@ export async function diagnoseBackgroundLocation(): Promise<BackgroundLocationDi
       `Service is started but not yet delivering (state: "${status.state}").`
     );
   }
-  if (
-    status.isRunning &&
-    status.state === "running" &&
-    status.storedLocationCount === 0
-  ) {
-    issues.push(
-      "Running with no stored locations yet — the provider may have no fix, or distanceFilter/interval is filtering updates."
-    );
-  }
   if (status.android) {
     if (status.isRunning && !status.android.isForegroundServiceRunning) {
       issues.push("Android foreground service is not running.");

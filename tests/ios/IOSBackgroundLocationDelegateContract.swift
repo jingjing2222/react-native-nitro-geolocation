@@ -28,33 +28,30 @@ struct LocationLifecycleEvent: Equatable {
 
 enum BackgroundEventType: Equatable {
     case lifecycle
+    case error
 }
 
+struct LocationError: Equatable {
+    enum Code { case internalerror }
+    let code: Code
+    let message: String
+}
+
+struct BackgroundLocation: Equatable {}
+
 struct BackgroundEventEnvelope: Equatable {
+    let notificationAction: String?
+    let location: BackgroundLocation?
+    let geofence: String?
+    let activity: String?
+    let providerStatus: String?
     let lifecycle: LocationLifecycleEvent?
+    let result: String?
+    let error: LocationError?
     let id: String
     let type: BackgroundEventType
     let timestamp: Double
-
-    init(
-        notificationAction: Any?,
-        location: Any?,
-        geofence: Any?,
-        activity: Any?,
-        providerStatus: Any?,
-        lifecycle: LocationLifecycleEvent?,
-        result: Any?,
-        error: Any?,
-        id: String,
-        type: BackgroundEventType,
-        timestamp: Double,
-        deliveredToJS: Bool
-    ) {
-        self.lifecycle = lifecycle
-        self.id = id
-        self.type = type
-        self.timestamp = timestamp
-    }
+    let deliveredToJS: Bool
 }
 
 struct StoredBackgroundEventEnvelope: Equatable {
@@ -86,11 +83,18 @@ final class NitroBackgroundLocation {
         locationSessionGeneration: UInt64
     ) {}
 
-    func handleError(
-        _ error: Error,
-        runGeneration: UInt64,
-        locationSessionGeneration: UInt64
-    ) {}
+    var storeGeneration: UInt64 = 1
+    var locationSessionGeneration: UInt64 = 1
+    var locationSessionActive = true
+    var motionRegistrationGeneration: UInt64 = 0
+    var motionRegistrationActive = false
+    var lastError: LocationError?
+    var eventListeners: [String: (BackgroundEventEnvelope) -> Void] = [:]
+    var errorListeners: [String: (LocationError) -> Void] = [:]
+    var locationListeners: [String: (BackgroundLocation) -> Void] = [:]
+
+    func withStoreLock<T>(_ block: () -> T) -> T { block() }
+    func withListenerLock<T>(_ block: () -> T) -> T { block() }
 
     func handleRegion(
         _ region: CLRegion,
@@ -178,6 +182,42 @@ enum IOSBackgroundLocationDelegateContract {
         precondition(persisted.event.lifecycle == .init(state: .paused, timestamp: 123))
         precondition(persisted.storedEvent?.event == persisted.event)
         precondition(persisted.storedEvent?.createdAt == 124)
+
+        let stored = persisted.storedEvent!
+        let delivered = stored.markingDelivered()
+        precondition(delivered.deliveredToJS && delivered.event.deliveredToJS)
+        precondition(delivered.createdAt == stored.createdAt)
+        precondition(delivered.event.lifecycle == persisted.event.lifecycle)
+        precondition(delivered.event.id == stored.id && delivered.event.type == stored.type)
+        precondition(delivered.event.timestamp == stored.timestamp)
+        precondition(delivered.markingDelivered() == delivered)
+
+        var events: [BackgroundEventEnvelope] = []
+        var errors: [LocationError] = []
+        owner.eventListeners["all"] = { [weak owner] event in
+            precondition(owner?.lastError == event.error)
+            events.append(event)
+        }
+        owner.errorListeners["errors"] = { errors.append($0) }
+        delegate.locationManager(manager, didFailWithError: CLError(.locationUnknown))
+        precondition(events.isEmpty && errors.isEmpty && owner.lastError == nil)
+
+        let failure = CLError(.network)
+        delegate.locationManager(manager, didFailWithError: failure)
+        precondition(events.count == 1 && errors.count == 1)
+        precondition(events[0].type == .error && events[0].error == errors[0])
+        precondition(!events[0].id.isEmpty && events[0].timestamp > 0)
+        precondition(owner.lastError == errors[0] && errors[0].message == failure.localizedDescription)
+
+        owner.locationSessionActive = false
+        delegate.locationManager(manager, didFailWithError: CLError(.denied))
+        owner.locationSessionActive = true
+        owner.locationSessionGeneration += 1
+        delegate.locationManager(manager, didFailWithError: CLError(.denied))
+        owner.locationSessionGeneration = 1
+        owner.storeGeneration += 1
+        delegate.locationManager(manager, didFailWithError: CLError(.denied))
+        precondition(events.count == 1 && errors.count == 1 && owner.lastError == errors[0])
 
         let liveOnly = makeIOSLifecycleEventDeliveryPlan(
             state: .resumed,

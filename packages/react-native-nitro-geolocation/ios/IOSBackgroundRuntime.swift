@@ -73,64 +73,6 @@ extension NitroBackgroundLocation {
         }
     }
 
-    func handleError(
-        _ error: Error,
-        runGeneration: UInt64,
-        locationSessionGeneration: UInt64
-    ) {
-        // Location unknown is transient and Core Location continues trying.
-        if let clError = error as? CLError, clError.code == .locationUnknown {
-            return
-        }
-        let locationError = LocationError(
-            code: .internalerror,
-            message: error.localizedDescription
-        )
-        withListenerLock {
-            guard withStoreLock({
-                runGeneration == storeGeneration &&
-                    self.locationSessionGeneration == locationSessionGeneration &&
-                    locationSessionActive
-            }) else { return }
-            for listener in Array(errorListeners.values) {
-                listener(locationError)
-            }
-        }
-    }
-
-    func dispatchInProcess(
-        event: BackgroundEventEnvelope,
-        location: BackgroundLocation? = nil,
-        runGeneration: UInt64,
-        locationSessionGeneration: UInt64? = nil,
-        motionRegistrationGeneration: UInt64? = nil
-    ) {
-        withListenerLock {
-            guard withStoreLock({
-                guard runGeneration == storeGeneration else { return false }
-                if let locationSessionGeneration {
-                    guard self.locationSessionGeneration == locationSessionGeneration,
-                        locationSessionActive
-                    else { return false }
-                }
-                if let motionRegistrationGeneration {
-                    guard self.motionRegistrationGeneration == motionRegistrationGeneration,
-                        motionRegistrationActive
-                    else { return false }
-                }
-                return true
-            }) else { return }
-            for listener in Array(eventListeners.values) {
-                listener(event)
-            }
-            if let location {
-                for listener in Array(locationListeners.values) {
-                    listener(location)
-                }
-            }
-        }
-    }
-
     func applyActivityAwareTracking(
         _ activity: DetectedActivity,
         runGeneration: UInt64,
@@ -196,6 +138,7 @@ extension NitroBackgroundLocation {
         let generations = withStoreLock {
             locationSessionGeneration &+= 1
             locationSessionActive = true
+            lastError = nil
             return (storeGeneration, locationSessionGeneration)
         }
         runOnMainSync {

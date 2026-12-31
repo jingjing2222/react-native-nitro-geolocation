@@ -136,6 +136,10 @@ if [[ "$PLATFORM" == "android" ]]; then
   {
     echo "ANDROID_HOME=$ANDROID_HOME"
     echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+    # Older default-branch workflows launch the emulator without an explicit port.
+    if [[ -z "${ANDROID_EMULATOR_PORT:-}" ]]; then
+      echo "ANDROID_SERIAL=emulator-5554"
+    fi
   } >> "$GITHUB_ENV"
 
   adb version

@@ -128,8 +128,12 @@ recover_android_driver() {
   fi
 
   if command -v "$adb_bin" >/dev/null 2>&1; then
-    "$adb_bin" kill-server >/dev/null 2>&1 || true
-    "$adb_bin" start-server >/dev/null 2>&1 || true
+    if [[ -n "${ANDROID_SERIAL:-}" ]]; then
+      "${adb_device_command[@]}" reconnect >/dev/null 2>&1 || true
+    else
+      "$adb_bin" kill-server >/dev/null 2>&1 || true
+      "$adb_bin" start-server >/dev/null 2>&1 || true
+    fi
     "${adb_device_command[@]}" wait-for-device >/dev/null 2>&1 || true
     sleep 3
   fi

@@ -117,12 +117,16 @@ run_case() {
 
   grep -Fq "driver recovery 1/1" "$output_path"
   grep -Fq "All Maestro retry self-test flows passed after attempt 1/1." "$output_path"
-  grep -Fxq "kill-server" "$adb_log_path"
-  grep -Fxq "start-server" "$adb_log_path"
-
   if [[ -n "$serial" ]]; then
+    grep -Fxq -- "-s $serial reconnect" "$adb_log_path"
     grep -Fxq -- "-s $serial wait-for-device" "$adb_log_path"
+    if grep -Eq '(kill|start)-server' "$adb_log_path"; then
+      echo "A targeted retry restarted the shared adb server" >&2
+      exit 1
+    fi
   else
+    grep -Fxq "kill-server" "$adb_log_path"
+    grep -Fxq "start-server" "$adb_log_path"
     grep -Fxq "wait-for-device" "$adb_log_path"
   fi
 }
