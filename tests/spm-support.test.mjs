@@ -184,7 +184,7 @@ test(
     );
     const consumer = script.slice(
       script.lastIndexOf("\n(\n"),
-      script.lastIndexOf("\necho ")
+      script.lastIndexOf("\n)\n") + 2
     );
     const work = path.join(os.tmpdir(), "nitro spm env test");
     const output = execFileSync(

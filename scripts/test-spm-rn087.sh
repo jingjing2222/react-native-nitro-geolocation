@@ -46,6 +46,22 @@ fi
     bundle exec pod install --project-directory=ios
 )
 
+variant="${NITRO_RELEASE_VARIANT:-core}"
+if [[ "${NITRO_SPM_BOTH:-0}" == "1" ]]; then variant=both; fi
+# Reproduce the foreground-only source install from issue #231 before
+# SwiftPM removes the CocoaPods workspace. The fixture has no motion purpose string.
+if [[ "$variant" == "core" ]]; then
+  NITRO_GEOLOCATION_EXAMPLE_USE_COCOAPODS=1 xcodebuild build -quiet \
+    -workspace "$APP_DIR/ios/NitroGeolocationSPMExample.xcworkspace" \
+    -scheme NitroGeolocationSPMExample \
+    -configuration Release \
+    -destination "generic/platform=iOS" \
+    -derivedDataPath "$WORK_DIR/DerivedData-pods" \
+    CODE_SIGNING_ALLOWED=NO
+  python3 "$ROOT_DIR/scripts/verify-ios-app.py" \
+    "$WORK_DIR/DerivedData-pods/Build/Products/Release-iphoneos/NitroGeolocationSPMExample.app" core
+fi
+
 scripts/build-spm-prebuilt-ios.sh "$APP_DIR" "$OUT_DIR"
 if [[ "${NITRO_SPM_BOTH:-0}" == "1" ]]; then
   NITRO_RELEASE_VARIANT=background scripts/build-spm-prebuilt-ios.sh "$APP_DIR" "$OUT_DIR"
@@ -82,5 +98,12 @@ fi
     -derivedDataPath "$WORK_DIR/DerivedData-device" \
     CODE_SIGNING_ALLOWED=NO
 )
+
+for destination in Release-iphonesimulator Release-iphoneos; do
+  derived=DerivedData-release
+  if [[ "$destination" == Release-iphoneos ]]; then derived=DerivedData-device; fi
+  python3 "$ROOT_DIR/scripts/verify-ios-app.py" \
+    "$WORK_DIR/$derived/Build/Products/$destination/NitroGeolocationSPMExample.app" "$variant"
+done
 
 echo "RN 0.87 SwiftPM consumer build passed."
