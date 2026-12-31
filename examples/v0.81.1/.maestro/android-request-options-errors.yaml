@@ -59,10 +59,11 @@ appId: nitrogeolocation.example
 - assertVisible:
     text: ".*maxUpdates=0 rejected.*"
 
+# Change the grant in the same install. Clearing data here can remove the
+# next Android task while the old one is still being torn down.
 - stopApp
-
 - launchApp:
-    clearState: true
+    stopApp: false
     permissions:
       all: deny
       android.permission.ACCESS_COARSE_LOCATION: allow
