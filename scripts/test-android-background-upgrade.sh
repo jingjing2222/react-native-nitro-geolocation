@@ -68,22 +68,8 @@ if ! check_test_emulator ||
   exit 1
 fi
 
-target shell wm dismiss-keyguard
-# During first boot, HOME can still point to Settings or Google's setup app.
-# Only restart the launcher on this disposable Google APIs image.
-home=""
-for _ in {1..60}; do
-  home=$(target shell cmd package resolve-activity --brief -a android.intent.action.MAIN \
-    -c android.intent.category.HOME | tr -d '\r' | tail -1)
-  if [[ "$home" == *launcher*/* ]]; then break; fi
-  sleep 1
-done
-if [[ "$home" != *launcher*/* ]]; then
-  echo "Android launcher did not finish starting" >&2
-  exit 1
-fi
+ADB=adb bash "$flows/../scripts/prepare-android-emulator-home.sh"
 check_test_emulator
-target shell am start -W -S -n "$home" -a android.intent.action.MAIN -c android.intent.category.HOME
 target shell cmd location set-location-enabled true
 # Run just the snapshot commands as root on this temporary userdebug image.
 # Restarting adbd would also disconnect the test driver.
