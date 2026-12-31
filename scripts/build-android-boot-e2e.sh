@@ -5,7 +5,8 @@ cd "$ROOT"
 OUT="$ROOT/build/boot-e2e"
 BASELINE=89704cfcc26e5dd0f2eebc40c6969b0aeca620a4
 ARCH="${REACT_NATIVE_ARCHITECTURES:-x86}"
-SOURCE=packages/background/android/src/main/java/com/margelo/nitro/nitrogeolocation/background
+SOURCE_PATH=android/src/main/java/com/margelo/nitro/nitrogeolocation/background
+SOURCE="packages/background/$SOURCE_PATH"
 FILES=(NitroBootReceiver.kt NitroBootRestoreJobService.kt NitroBackgroundStore.kt)
 BACKUP="$(mktemp -d)"
 mkdir -p "$OUT"
@@ -34,7 +35,7 @@ git rev-parse HEAD > "$OUT/tested-sha.txt"
 printf '%s\n' "$BASELINE" > "$OUT/baseline-sha.txt"
 if [[ "${BUILD_RED:-1}" == 1 ]]; then
   # Reverse only the original boot fix. Keep the v3 namespace and storage schema.
-  old_source="${SOURCE/packages\/background/packages\/react-native-nitro-geolocation}"
+  old_source="packages/react-native-nitro-geolocation/$SOURCE_PATH"
   git diff 6f72ddd3dc4b55c06b6006d758abe9a9bbbdb4d3 "$BASELINE" -- "$old_source" | \
     sed "s|$old_source/|$SOURCE/|g" > "$OUT/red-source-diff.patch"
   git apply "$OUT/red-source-diff.patch"
