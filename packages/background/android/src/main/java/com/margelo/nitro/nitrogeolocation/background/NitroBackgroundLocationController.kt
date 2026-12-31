@@ -117,7 +117,8 @@ class NitroBackgroundLocationController private constructor(
 
     fun checkBackgroundPermission(): BackgroundPermissionResult = permissions.checkBackgroundPermission()
 
-    fun requestBackgroundPermission(reactContext: HostApplicationContext): BackgroundPermissionResult = permissions.requestBackgroundPermission(reactContext)
+    fun requestBackgroundPermission(reactContext: HostApplicationContext): BackgroundPermissionResult =
+        permissions.requestBackgroundPermission(reactContext.currentActivity)
 
     fun openAppLocationSettings() = permissions.openAppLocationSettings()
 

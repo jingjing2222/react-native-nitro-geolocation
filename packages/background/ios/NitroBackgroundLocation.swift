@@ -289,6 +289,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                     defaultValue: 100,
                     upperBound: self.storedLocations.count
                 )
+                guard limit > 0 else { return [] }
                 let rows = orderedBackgroundRows(self.storedLocations, order: options?.order, by: \.createdAt)
                 return Array(rows.lazy.filter { location in
                     if !includeDelivered && location.deliveredToJS { return false }
@@ -364,6 +365,7 @@ class NitroBackgroundLocation: HybridNitroBackgroundLocationSpec {
                     defaultValue: 100,
                     upperBound: self.storedEvents.count
                 )
+                guard limit > 0 else { return [] }
                 let rows = orderedBackgroundRows(self.storedEvents, order: options?.order, by: \.createdAt)
                 return Array(rows.lazy.filter { event in
                     if !includeDelivered && event.deliveredToJS { return false }

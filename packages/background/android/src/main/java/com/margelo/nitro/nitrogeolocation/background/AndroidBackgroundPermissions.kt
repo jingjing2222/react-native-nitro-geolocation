@@ -33,8 +33,7 @@ internal class AndroidBackgroundPermissions(
         )
     }
 
-    fun requestBackgroundPermission(reactContext: HostApplicationContext): BackgroundPermissionResult {
-        val activity = reactContext.currentActivity
+    fun requestBackgroundPermission(activity: Activity?): BackgroundPermissionResult {
         if (activity != null) {
             val permissions = mutableListOf<String>()
             if (foregroundPermission() != PermissionStatus.GRANTED) {
