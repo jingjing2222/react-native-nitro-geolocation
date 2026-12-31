@@ -1,6 +1,6 @@
 {
   "name": "@react-native-nitro-geolocation/background",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Independent background location tracking, geofencing and native delivery for React Native",
   "main": "src/index",
   "source": "src/index",
