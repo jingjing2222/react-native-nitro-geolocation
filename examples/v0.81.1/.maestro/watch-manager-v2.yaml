@@ -50,7 +50,24 @@ appId: nitrogeolocation.example
 - setLocation:
     latitude: 37.5668
     longitude: 126.9780
-- runScript: scripts/wait-15s.js
+# Android emits eager updates even while stationary. Wait for the counter
+# to advance after injection, before the slow watch becomes eligible at 25 s.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - copyTextFrom:
+          id: "watch-manager-v2-eager-count"
+      - extendedWaitUntil:
+          notVisible:
+            id: "watch-manager-v2-eager-count"
+            text: "${maestro.copiedText}"
+          timeout: 10000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runScript: scripts/wait-15s.js
 - tapOn:
     id: "e2e-action-watch-manager-v2-near-button"
 - assertVisible:
@@ -62,7 +79,10 @@ appId: nitrogeolocation.example
     when:
       platform: Android
     commands:
-      - runScript: scripts/wait-15s.js
+      - repeat:
+          times: 2
+          commands:
+            - runScript: scripts/wait-15s.js
 - setLocation:
     latitude: 37.5765
     longitude: 126.9780

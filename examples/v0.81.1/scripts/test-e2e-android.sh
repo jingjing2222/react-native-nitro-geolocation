@@ -8,7 +8,6 @@ FLOW_DIR="$EXAMPLE_DIR/.maestro"
 ADB_BIN="${ADB:-adb}"
 MAESTRO_BIN="${MAESTRO:-maestro}"
 NODE_BIN="${NODE:-node}"
-DISABLED_LAUNCHER_PACKAGE=""
 EXAMPLE_APP_ID="nitrogeolocation.example"
 LOCATION_PERMISSIONS=(
   android.permission.ACCESS_FINE_LOCATION
@@ -73,41 +72,7 @@ grant_background_permission_and_pause_host() {
     -d "package:$EXAMPLE_APP_ID" >/dev/null
 }
 
-disable_emulator_launcher() {
-  if ! is_emulator; then
-    return
-  fi
-
-  local launcher_package
-  launcher_package="$(
-    adb_cmd shell cmd package resolve-activity --brief \
-      -a android.intent.action.MAIN \
-      -c android.intent.category.HOME 2>/dev/null |
-      tr -d '\r' |
-      awk -F/ 'NF > 1 { package = $1 } END { print package }'
-  )"
-
-  if [[ -z "$launcher_package" ||
-    "$launcher_package" == "android" ||
-    "$launcher_package" == "com.android.settings" ]]; then
-    return
-  fi
-
-  if adb_cmd shell pm disable-user --user 0 "$launcher_package" >/dev/null 2>&1; then
-    DISABLED_LAUNCHER_PACKAGE="$launcher_package"
-    echo "Disabled emulator launcher package to avoid launcher ANR dialogs: $launcher_package"
-  fi
-}
-
-restore_emulator_launcher() {
-  if [[ -n "$DISABLED_LAUNCHER_PACKAGE" ]]; then
-    adb_cmd shell pm enable "$DISABLED_LAUNCHER_PACKAGE" >/dev/null 2>&1 || true
-    DISABLED_LAUNCHER_PACKAGE=""
-  fi
-}
-
 restore_location() {
-  restore_emulator_launcher
   clear_location_permission_flags
   set_location_enabled true || true
   adb_cmd reverse --remove tcp:8081 >/dev/null 2>&1 || true
@@ -201,7 +166,11 @@ run_maestro_flows() {
 }
 
 adb_cmd reverse tcp:8081 tcp:8081 >/dev/null
-disable_emulator_launcher
+if is_emulator; then
+  # Disabling the launcher removes the recents service while System UI is
+  # bound to it. Restart a stuck Pixel Launcher without disabling the package.
+  ADB="$ADB_BIN" bash "$SCRIPT_DIR/prepare-android-emulator-home.sh"
+fi
 status=0
 
 set_location_enabled true
