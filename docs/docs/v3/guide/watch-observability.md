@@ -37,8 +37,10 @@ changes. Entries are sorted by token and contain:
 The snapshot covers the main package import. It does not include Compat API
 watches, one-shot position or heading requests, or Background Location.
 Android watches that finish because of `maxUpdates` disappear from the next
-snapshot automatically. Web snapshots include active browser position watches;
-unsupported web heading requests are not reported as active.
+snapshot automatically. Web snapshots include active browser position watches.
+A browser permission denial removes the watch after reporting the error.
+Temporary timeouts keep the subscription active. Unsupported web heading
+requests never enter the snapshot.
 
 ## Cleanup semantics
 

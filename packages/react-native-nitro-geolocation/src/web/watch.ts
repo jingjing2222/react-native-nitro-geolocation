@@ -185,6 +185,13 @@ export function watchPosition(
           const observedAt = Date.now();
           rememberWebPermissionDenial(observedAt);
           rememberWebPermissionDetailsEvidence("denied", observedAt);
+          // The hook must receive the denial before the end notification.
+          try {
+            error?.(mappedError);
+          } finally {
+            unwatch(token);
+          }
+          return;
         }
         error?.(mappedError);
       },

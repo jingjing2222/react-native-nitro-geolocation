@@ -64,6 +64,49 @@ afterEach(() => {
 });
 
 describe("web API", () => {
+  it("ends a denied watch after reporting the error but keeps transient errors subscribed", () => {
+    const browser = {
+      getCurrentPosition: vi.fn(),
+      watchPosition: vi.fn((_success, _error) => 23),
+      clearWatch: vi.fn()
+    };
+    setNavigator({ geolocation: browser });
+    const success = vi.fn();
+    const error = vi.fn();
+    const token = watchPosition(success, error);
+    const [deliver, fail] = browser.watchPosition.mock.calls[0];
+    fail({ code: 3, message: "timeout" });
+    expect(getActiveWatches()).toEqual([{ token, kind: "position" }]);
+    deliver(createPosition());
+    fail({ code: 1, message: "denied" });
+    expect(error).toHaveBeenLastCalledWith({
+      code: LocationErrorCodes.PERMISSION_DENIED,
+      message: "denied"
+    });
+    expect(getActiveWatches()).toEqual([]);
+    deliver(createPosition());
+    unwatch(token);
+    expect(success).toHaveBeenCalledTimes(1);
+    expect(browser.clearWatch).toHaveBeenCalledExactlyOnceWith(23);
+  });
+
+  it("clears the browser ID when denial arrives before watchPosition returns", () => {
+    const clearWatch = vi.fn();
+    setNavigator({
+      geolocation: {
+        getCurrentPosition: vi.fn(),
+        watchPosition: vi.fn((_success, error) => {
+          error({ code: 1, message: "denied" });
+          return 0;
+        }),
+        clearWatch
+      }
+    });
+    watchPosition(vi.fn());
+    expect(getActiveWatches()).toEqual([]);
+    expect(clearWatch).toHaveBeenCalledExactlyOnceWith(0);
+  });
+
   it("ignores queued callbacks after unwatch and clears the original browser provider", () => {
     const browser = {
       getCurrentPosition: vi.fn(),

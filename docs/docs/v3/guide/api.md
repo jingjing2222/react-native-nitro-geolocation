@@ -930,13 +930,15 @@ function LiveTracker() {
 - `error: LocationError | null` - Error details if location watching failed
 - `isWatching: boolean` - Whether currently watching
 
-**Key Features**:
+The hook starts when `enabled` becomes true. Changing a request value replaces
+the subscription once. Passing a new object with the same values keeps the
+existing watch. Disabling the hook or unmounting the component removes only
+that subscription.
 
-- ✅ **Auto cleanup**: Unsubscribes when component unmounts or `enabled` becomes `false`
-- ✅ **Declarative**: Toggle with `enabled` prop
-- ✅ **No watch ID management**: Handled internally
-- ✅ **Battery efficient**: Native subscription stops immediately when disabled
-- ✅ **Reactive**: Changes to options restart the watch
+`isWatching` becomes false after `stopObserving()`, a failed registration or
+the final Android `maxUpdates` delivery. On the web, a permission denial
+ends the watch and leaves the error available to the component. A temporary
+timeout keeps the watch active. The next position clears the error.
 
 **Common Patterns**:
 
