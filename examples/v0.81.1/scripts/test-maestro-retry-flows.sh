@@ -32,7 +32,11 @@ case "$*" in
   "shell cmd location is-location-enabled") echo true ;;
   "-s emulator-5554 shell getprop ro.kernel.qemu") echo 1 ;;
   "-s emulator-5554 shell cmd package resolve-activity "*)
-    echo "com.google.android.apps.nexuslauncher/.NexusLauncherActivity" ;;
+    if [[ "${FAKE_HOME_RESULT:-}" == fallback ]]; then
+      echo "com.android.settings/.FallbackHome"
+    else
+      echo "com.google.android.apps.nexuslauncher/.NexusLauncherActivity"
+    fi ;;
   "-s emulator-5554 shell am start -W "*)
     if [[ "$(grep -c 'shell am start -W' "$FAKE_ADB_LOG")" == 1 ]]; then
       echo "Status: timeout"
@@ -142,7 +146,8 @@ run_case() {
 }
 
 prepare_home() {
-  ANDROID_SERIAL=emulator-5554 ADB="$TEST_ROOT/bin/adb" FAKE_ADB_LOG="$1" \
+  PATH="$TEST_ROOT/bin:$PATH" ANDROID_SERIAL=emulator-5554 \
+    ADB="$TEST_ROOT/bin/adb" FAKE_ADB_LOG="$1" \
     FAKE_HOME_RESULT="$2" bash "$SCRIPT_DIR/prepare-android-emulator-home.sh"
 }
 
@@ -154,6 +159,15 @@ if prepare_home "$TEST_ROOT/timeout.log" timeout >/dev/null 2>&1; then
   exit 1
 fi
 [[ "$(grep -c 'shell am start -W' "$TEST_ROOT/timeout.log")" == 3 ]]
+if prepare_home "$TEST_ROOT/fallback.log" fallback >"$TEST_ROOT/fallback.out" 2>&1; then
+  echo "Settings fallback was accepted as the emulator launcher" >&2
+  exit 1
+fi
+grep -Fq 'com.android.settings/.FallbackHome' "$TEST_ROOT/fallback.out"
+if grep -Fq 'shell am start' "$TEST_ROOT/fallback.log"; then
+  echo "The test runner tried to start the Settings fallback" >&2
+  exit 1
+fi
 
 run_case without-serial ""
 run_case with-serial "emulator-5554"

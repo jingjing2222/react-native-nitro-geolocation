@@ -37,5 +37,5 @@ for _ in {1..60}; do
   esac
   sleep 1
 done
-echo "Android launcher did not finish starting" >&2
+echo "Android launcher did not finish starting. HOME resolved to ${home:-<none>}." >&2
 exit 1
