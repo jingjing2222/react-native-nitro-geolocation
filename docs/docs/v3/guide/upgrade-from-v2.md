@@ -43,6 +43,19 @@ foreground config plugin. Add the [background plugin](./expo-development-build.m
 only in apps that use it. Review existing native files when removing tracking.
 Keep usage descriptions and permissions required by the app's other libraries.
 
+## Retiring background tracking
+
+If you are removing tracking entirely, ship a 2.x update that stops tracking
+and activity recognition, unregisters geofences, and processes any unsent
+records under your retention policy. Use `resetBackgroundLocation()` only
+after recovery because it deletes the saved queue and configuration. Account
+for users who skip that update. A foreground-only build cannot drain the
+background store.
+
+Apps that keep tracking should skip that cleanup. The new background package
+reads the same on-device records, registration identifiers and delivery flags.
+Keep the same application ID and signing identity for in-place updates.
+
 ## Update the API calls
 
 | 2.x code | Replacement |
