@@ -237,12 +237,8 @@ jobs:
             :react-native-nitro-geolocation:testDebugUnitTest \
             :react-native-nitro-geolocation_background:testDebugUnitTest
 
-      - name: Verify Android manifests and native libraries for all install combinations
-        run: |
-          ./examples/v0.81.1/android/gradlew -p examples/v0.81.1/android \
-            --no-daemon --console=plain -PnitroBootE2e=true -PreactNativeArchitectures=x86_64 \
-            :boot-consumer:assembleCoreOnly :boot-consumer:assembleDebug :boot-consumer:assembleCombined
-          python3 scripts/verify-android-aar.py --consumers tests/android/boot-consumer/build x86_64
+      - name: Verify source and prebuilt Android apps for all three install combinations
+        run: scripts/test-android-packages.sh
 
       - name: Verify Android prebuilt checksums
         run: |

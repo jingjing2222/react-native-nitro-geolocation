@@ -243,6 +243,11 @@ try {
     }
     for (const name of names) verifyPackage(path.join(modules, name), name);
     verifyDoctor(app, names);
+    run(
+      process.execPath,
+      [path.join(root, "examples/web-e2e/check-packed.mjs")],
+      app
+    );
     const contract = [
       names.includes(core) ? coreContract : "",
       names.includes(background) ? trackingContract : "",

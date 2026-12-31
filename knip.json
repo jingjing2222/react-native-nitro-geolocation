@@ -133,8 +133,8 @@
       "ignoreBinaries": ["pod-install"]
     },
     "examples/web-e2e": {
-      "entry": ["src/main.ts", "vite.config.ts"],
-      "project": ["src/**/*.ts", "vite.config.ts"],
+      "entry": ["src/main.ts", "vite.config.ts", "check-packed.mjs"],
+      "project": ["src/**/*.ts", "vite.config.ts", "check-packed.mjs"],
       "ignoreDependencies": ["react-native-nitro-geolocation"]
     },
     "docs": {
