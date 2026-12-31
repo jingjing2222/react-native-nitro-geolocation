@@ -28,7 +28,6 @@ internal class AndroidBackgroundPermissions(
             background = background,
             accuracyAuthorization = accuracyAuthorization(),
             canRequestBackgroundInline = Build.VERSION.SDK_INT < Build.VERSION_CODES.R,
-            needsSettingsRedirect = background != BackgroundPermissionStatus.GRANTED,
             canAskAgain = foregroundCanAskAgain(activity, foreground)
         )
     }

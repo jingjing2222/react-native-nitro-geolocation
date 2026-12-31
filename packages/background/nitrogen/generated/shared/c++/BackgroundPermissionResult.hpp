@@ -51,12 +51,11 @@ namespace margelo::nitro::nitrogeobackground {
     BackgroundPermissionStatus background     SWIFT_PRIVATE;
     std::optional<AccuracyAuthorization> accuracyAuthorization     SWIFT_PRIVATE;
     std::optional<bool> canRequestBackgroundInline     SWIFT_PRIVATE;
-    std::optional<bool> needsSettingsRedirect     SWIFT_PRIVATE;
     std::optional<bool> canAskAgain     SWIFT_PRIVATE;
 
   public:
     BackgroundPermissionResult() = default;
-    explicit BackgroundPermissionResult(PermissionStatus foreground, BackgroundPermissionStatus background, std::optional<AccuracyAuthorization> accuracyAuthorization, std::optional<bool> canRequestBackgroundInline, std::optional<bool> needsSettingsRedirect, std::optional<bool> canAskAgain): foreground(foreground), background(background), accuracyAuthorization(accuracyAuthorization), canRequestBackgroundInline(canRequestBackgroundInline), needsSettingsRedirect(needsSettingsRedirect), canAskAgain(canAskAgain) {}
+    explicit BackgroundPermissionResult(PermissionStatus foreground, BackgroundPermissionStatus background, std::optional<AccuracyAuthorization> accuracyAuthorization, std::optional<bool> canRequestBackgroundInline, std::optional<bool> canAskAgain): foreground(foreground), background(background), accuracyAuthorization(accuracyAuthorization), canRequestBackgroundInline(canRequestBackgroundInline), canAskAgain(canAskAgain) {}
 
   public:
     friend bool operator==(const BackgroundPermissionResult& lhs, const BackgroundPermissionResult& rhs) = default;
@@ -76,7 +75,6 @@ namespace margelo::nitro {
         JSIConverter<margelo::nitro::nitrogeobackground::BackgroundPermissionStatus>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "background"))),
         JSIConverter<std::optional<margelo::nitro::nitrogeobackground::AccuracyAuthorization>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "accuracyAuthorization"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "canRequestBackgroundInline"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "needsSettingsRedirect"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "canAskAgain")))
       );
     }
@@ -86,7 +84,6 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "background"), JSIConverter<margelo::nitro::nitrogeobackground::BackgroundPermissionStatus>::toJSI(runtime, arg.background));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "accuracyAuthorization"), JSIConverter<std::optional<margelo::nitro::nitrogeobackground::AccuracyAuthorization>>::toJSI(runtime, arg.accuracyAuthorization));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "canRequestBackgroundInline"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.canRequestBackgroundInline));
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "needsSettingsRedirect"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.needsSettingsRedirect));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "canAskAgain"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.canAskAgain));
       return obj;
     }
@@ -102,7 +99,6 @@ namespace margelo::nitro {
       if (!JSIConverter<margelo::nitro::nitrogeobackground::BackgroundPermissionStatus>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "background")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::nitrogeobackground::AccuracyAuthorization>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "accuracyAuthorization")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "canRequestBackgroundInline")))) return false;
-      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "needsSettingsRedirect")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "canAskAgain")))) return false;
       return true;
     }

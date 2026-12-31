@@ -18,7 +18,7 @@ public extension BackgroundPermissionResult {
   /**
    * Create a new instance of `BackgroundPermissionResult`.
    */
-  init(foreground: PermissionStatus, background: BackgroundPermissionStatus, accuracyAuthorization: AccuracyAuthorization?, canRequestBackgroundInline: Bool?, needsSettingsRedirect: Bool?, canAskAgain: Bool?) {
+  init(foreground: PermissionStatus, background: BackgroundPermissionStatus, accuracyAuthorization: AccuracyAuthorization?, canRequestBackgroundInline: Bool?, canAskAgain: Bool?) {
     self.init(foreground, background, { () -> bridge.std__optional_AccuracyAuthorization_ in
       if let __unwrappedValue = accuracyAuthorization {
         return bridge.create_std__optional_AccuracyAuthorization_(__unwrappedValue)
@@ -27,12 +27,6 @@ public extension BackgroundPermissionResult {
       }
     }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = canRequestBackgroundInline {
-        return bridge.create_std__optional_bool_(__unwrappedValue)
-      } else {
-        return .init()
-      }
-    }(), { () -> bridge.std__optional_bool_ in
-      if let __unwrappedValue = needsSettingsRedirect {
         return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
         return .init()
@@ -66,18 +60,6 @@ public extension BackgroundPermissionResult {
     return { () -> Bool? in
       if bridge.has_value_std__optional_bool_(self.__canRequestBackgroundInline) {
         let __unwrapped = bridge.get_std__optional_bool_(self.__canRequestBackgroundInline)
-        return __unwrapped
-      } else {
-        return nil
-      }
-    }()
-  }
-  
-  @inline(__always)
-  var needsSettingsRedirect: Bool? {
-    return { () -> Bool? in
-      if bridge.has_value_std__optional_bool_(self.__needsSettingsRedirect) {
-        let __unwrapped = bridge.get_std__optional_bool_(self.__needsSettingsRedirect)
         return __unwrapped
       } else {
         return nil

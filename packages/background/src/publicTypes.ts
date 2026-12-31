@@ -93,7 +93,7 @@ export type BackgroundPermissionAction =
 
 export type BackgroundPermissionResult = Omit<
   NativeBackgroundPermissionResult,
-  "canRequestBackgroundInline" | "needsSettingsRedirect"
+  "canRequestBackgroundInline"
 > & { nextAction: BackgroundPermissionAction };
 
 /** Android provider selection exposed by the public background API. */

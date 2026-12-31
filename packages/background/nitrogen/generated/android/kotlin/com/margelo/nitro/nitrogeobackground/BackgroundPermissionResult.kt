@@ -32,9 +32,6 @@ data class BackgroundPermissionResult(
   val canRequestBackgroundInline: Boolean?,
   @DoNotStrip
   @Keep
-  val needsSettingsRedirect: Boolean?,
-  @DoNotStrip
-  @Keep
   val canAskAgain: Boolean?
 ) {
   /* primary constructor */
@@ -46,7 +43,6 @@ data class BackgroundPermissionResult(
       && Objects.deepEquals(this.background, other.background)
       && Objects.deepEquals(this.accuracyAuthorization, other.accuracyAuthorization)
       && Objects.deepEquals(this.canRequestBackgroundInline, other.canRequestBackgroundInline)
-      && Objects.deepEquals(this.needsSettingsRedirect, other.needsSettingsRedirect)
       && Objects.deepEquals(this.canAskAgain, other.canAskAgain)
   }
 
@@ -56,7 +52,6 @@ data class BackgroundPermissionResult(
       background,
       accuracyAuthorization,
       canRequestBackgroundInline,
-      needsSettingsRedirect,
       canAskAgain
     ).contentDeepHashCode()
   }
@@ -69,8 +64,8 @@ data class BackgroundPermissionResult(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(foreground: PermissionStatus, background: BackgroundPermissionStatus, accuracyAuthorization: AccuracyAuthorization?, canRequestBackgroundInline: Boolean?, needsSettingsRedirect: Boolean?, canAskAgain: Boolean?): BackgroundPermissionResult {
-      return BackgroundPermissionResult(foreground, background, accuracyAuthorization, canRequestBackgroundInline, needsSettingsRedirect, canAskAgain)
+    private fun fromCpp(foreground: PermissionStatus, background: BackgroundPermissionStatus, accuracyAuthorization: AccuracyAuthorization?, canRequestBackgroundInline: Boolean?, canAskAgain: Boolean?): BackgroundPermissionResult {
+      return BackgroundPermissionResult(foreground, background, accuracyAuthorization, canRequestBackgroundInline, canAskAgain)
     }
   }
 }

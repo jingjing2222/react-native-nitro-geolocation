@@ -34,10 +34,6 @@ export function permissionResult(
   permission: NativePermission,
   requested = false
 ): BackgroundPermissionResult {
-  const {
-    canRequestBackgroundInline: _inline,
-    needsSettingsRedirect: _redirect,
-    ...signals
-  } = permission;
+  const { canRequestBackgroundInline: _inline, ...signals } = permission;
   return { ...signals, nextAction: nextAction(permission, requested) };
 }
