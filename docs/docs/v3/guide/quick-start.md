@@ -5,10 +5,10 @@ description: Install the foreground package with foreground-only permissions and
 
 # Install and get a location
 
-This path ends with a button that renders foreground coordinates on iOS or
-Android. It deliberately requests **foreground location only**. Do not add
-background permissions unless your product must track while the app is not
-active.
+Build a button that displays coordinates on iOS or Android with **foreground
+location only**. For tracking or geofences while the app is inactive, you can
+install the [background package](../background/overview.md) on its own.
+If your app uses the combined 2.x package, start with [Upgrade from 2.x](./upgrade-from-v2.md).
 
 ## Before you install
 

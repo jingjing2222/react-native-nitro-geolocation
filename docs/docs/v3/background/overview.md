@@ -10,11 +10,17 @@ not active, monitor geofences, recover events recorded while JavaScript was
 unavailable, or run native delivery behavior. For an active screen, use
 `useWatchPosition()` instead; it has a simpler permission and lifecycle model.
 
-Install the standalone package and rebuild your native app. Foreground
-location is a separate dependency only if you also use its APIs.
+For a new app, install the standalone package and rebuild the native app.
+Add the [foreground package](../guide/quick-start.md) only if you use its APIs.
+If your app already uses 2.x, follow the [upgrade guide](../guide/upgrade-from-v2.md)
+first to avoid registering two copies of the background module.
 
 ```bash
 yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+```
+
+```bash
+npm install react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
 ```
 
 ```ts

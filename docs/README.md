@@ -1,38 +1,29 @@
-# Rspress website
+# Nitro Geolocation documentation
 
-## Setup
+Edit the [foreground 3.x and background 1.x guides](./docs/v3/). The
+[2.x](./docs/v2/) and [1.x](./docs/v1/) directories hold earlier versions.
 
-Install the dependencies:
+## Run locally
 
-```bash
-npm install
-```
-
-## Get started
-
-Start the dev server:
+Run these commands from the repository root.
 
 ```bash
-npm run dev
+yarn install
+yarn workspace docs dev
 ```
 
-Build the website for production:
+## Check the production site
+
+Build the site and verify the versioned routes and installation commands.
 
 ```bash
-npm run build
+yarn workspace docs build
+yarn workspace docs check:versions
+yarn workspace docs preview
 ```
 
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-
-## Versioned sources
-
-Edit the foreground 3.x and background 1.x guides in `docs/v3/`. The `v1/` and
-`v2/` trees are historical snapshots. The package manifest selects the default
-route. While 2.x is stable, the new guides live at `/v3/`. After the 3.x release,
-`/v3/` redirects to the default version and `/v2/` serves the archived pages.
-Run `yarn workspace docs build` followed by `yarn workspace docs check:versions`.
+The [foreground package version](../packages/react-native-nitro-geolocation/package.json)
+selects the default documentation. For stable 3.x builds, Cloudflare Pages
+redirects `/v3/` to [the site root](https://react-native-nitro-geolocation.pages.dev/).
+After a release, check the [upgrade guide](https://react-native-nitro-geolocation.pages.dev/guide/upgrade-from-v2)
+and the [2.x archive](https://react-native-nitro-geolocation.pages.dev/v2/).
