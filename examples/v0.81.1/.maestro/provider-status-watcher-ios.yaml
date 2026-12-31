@@ -5,8 +5,8 @@ appId: nitrogeolocation.example
 - launchApp:
     clearState: true
     permissions:
-      all: deny
-      location: deny
+      all: unset
+      location: never
 - extendedWaitUntil:
     visible: "Geolocation API"
     timeout: 30000
