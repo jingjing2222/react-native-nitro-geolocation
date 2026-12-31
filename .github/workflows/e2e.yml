@@ -254,6 +254,8 @@ jobs:
 
   android-e2e:
     name: Android E2E
+    env:
+      ANDROID_EMULATOR_PORT: "5580"
     runs-on:
       - self-hosted
       - macOS
@@ -360,19 +362,26 @@ jobs:
           REQUESTED_BY: ${{ inputs.requested_by }}
         run: |
           scripts/ci/update-e2e-comment.sh "${{ inputs.android_comment_id }}" "Android" "running" "Booting Android emulator"
-          adb emu kill || true
-          adb kill-server || true
-          emulator -avd nitro-e2e-api-34 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none >/tmp/nitro-e2e-emulator.log 2>&1 &
-          echo "ANDROID_EMULATOR_PID=$!" >> "$GITHUB_ENV"
+          if adb devices | awk '{print $1}' | grep -Fxq "$ANDROID_SERIAL"; then
+            echo "Emulator port $ANDROID_EMULATOR_PORT is already in use" >&2
+            exit 1
+          fi
+          emulator -avd nitro-e2e-api-34 -port "$ANDROID_EMULATOR_PORT" -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none >/tmp/nitro-e2e-emulator.log 2>&1 &
+          emulator_pid=$!
+          echo "ANDROID_EMULATOR_PID=$emulator_pid" >> "$GITHUB_ENV"
 
           booted=0
           for _ in $(seq 1 120); do
-            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "Android emulator exited before startup" >&2
+              tail -120 /tmp/nitro-e2e-emulator.log >&2
+              exit 1
+            fi
+            if [ "$(adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
               booted=1
               break
             fi
-            adb reconnect offline || true
-            adb devices
+            adb -s "$ANDROID_SERIAL" get-state || true
             sleep 5
           done
 
@@ -382,7 +391,7 @@ jobs:
             exit 1
           fi
 
-          adb shell input keyevent 82 || true
+          adb -s "$ANDROID_SERIAL" shell input keyevent 82 || true
 
       - name: Install Android release app
         env:
@@ -390,7 +399,7 @@ jobs:
           REQUESTED_BY: ${{ inputs.requested_by }}
         run: |
           scripts/ci/update-e2e-comment.sh "${{ inputs.android_comment_id }}" "Android" "running" "Installing Android release app"
-          adb install -r examples/v0.81.1/android/app/build/outputs/apk/release/app-release.apk
+          adb -s "$ANDROID_SERIAL" install -r examples/v0.81.1/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Run Android background long-run E2E
         env:
@@ -436,9 +445,8 @@ jobs:
       - name: Stop Android emulator
         if: always()
         run: |
-          adb emu kill || true
-          if [ -n "${ANDROID_EMULATOR_PID:-}" ]; then
-            kill "$ANDROID_EMULATOR_PID" || true
+          if [ -n "${ANDROID_EMULATOR_PID:-}" ] && kill -0 "$ANDROID_EMULATOR_PID" 2>/dev/null; then
+            adb -s "$ANDROID_SERIAL" emu kill || kill "$ANDROID_EMULATOR_PID" || true
           fi
 
       - name: Upload Android E2E artifacts
