@@ -5,7 +5,7 @@ cd "$ROOT"
 OUT="$ROOT/build/boot-e2e"
 BASELINE=89704cfcc26e5dd0f2eebc40c6969b0aeca620a4
 ARCH="${REACT_NATIVE_ARCHITECTURES:-x86}"
-SOURCE=packages/react-native-nitro-geolocation/android/src/main/java/com/margelo/nitro/nitrogeolocation/background
+SOURCE=packages/background/android/src/main/java/com/margelo/nitro/nitrogeolocation/background
 FILES=(NitroBootReceiver.kt NitroBootRestoreJobService.kt NitroBackgroundStore.kt)
 BACKUP="$(mktemp -d)"
 mkdir -p "$OUT"
@@ -21,7 +21,7 @@ build_apk() {
   local phase="$1"
   ./examples/v0.81.1/android/gradlew -p examples/v0.81.1/android \
     --no-daemon --console=plain -PnitroBootE2e=true \
-    -PNitroGeolocation_usePrebuilt=false -PreactNativeArchitectures="$ARCH" \
+    -PNitroGeolocationBackground_usePrebuilt=false -PreactNativeArchitectures="$ARCH" \
     :boot-consumer:assembleDebug > "$OUT/$phase-build.log" 2>&1 || {
       tail -100 "$OUT/$phase-build.log" >&2
       return 1
@@ -33,8 +33,11 @@ build_apk() {
 git rev-parse HEAD > "$OUT/tested-sha.txt"
 printf '%s\n' "$BASELINE" > "$OUT/baseline-sha.txt"
 if [[ "${BUILD_RED:-1}" == 1 ]]; then
-  for name in "${FILES[@]}"; do git show "$BASELINE:$SOURCE/$name" > "$SOURCE/$name"; done
-  git diff -- "$SOURCE" > "$OUT/red-source-diff.patch"
+  # Reverse only the original boot fix. Keep the v3 namespace and storage schema.
+  old_source="${SOURCE/packages\/background/packages\/react-native-nitro-geolocation}"
+  git diff 6f72ddd3dc4b55c06b6006d758abe9a9bbbdb4d3 "$BASELINE" -- "$old_source" | \
+    sed "s|$old_source/|$SOURCE/|g" > "$OUT/red-source-diff.patch"
+  git apply "$OUT/red-source-diff.patch"
   build_apk red
   restore_sources
 fi

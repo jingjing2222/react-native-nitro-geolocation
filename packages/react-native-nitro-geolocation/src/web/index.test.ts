@@ -8,7 +8,7 @@ import {
   getLocationAvailability,
   getLocationReadiness,
   getPermissionDetails,
-  requestLocationSettingsDetailed,
+  requestLocationSettings,
   requestPermission,
   stopObserving,
   unwatch,
@@ -157,10 +157,9 @@ describe("web API", () => {
   it("returns an unavailable detailed settings result without browser geolocation", async () => {
     setNavigator(undefined);
 
-    await expect(requestLocationSettingsDetailed()).resolves.toEqual({
+    await expect(requestLocationSettings()).resolves.toEqual({
       outcome: "unavailable",
       providerStatus: {
-        backgroundModeEnabled: false,
         locationServicesEnabled: false
       }
     });
@@ -1103,8 +1102,7 @@ describe("web API", () => {
     expect(success).not.toHaveBeenCalled();
     await Promise.resolve();
     expect(success).toHaveBeenCalledWith({
-      locationServicesEnabled: true,
-      backgroundModeEnabled: false
+      locationServicesEnabled: true
     });
 
     windowListeners.get("focus")?.({} as Event);
@@ -1115,8 +1113,7 @@ describe("web API", () => {
     documentListeners.get("visibilitychange")?.({} as Event);
     await Promise.resolve();
     expect(success).toHaveBeenLastCalledWith({
-      locationServicesEnabled: false,
-      backgroundModeEnabled: false
+      locationServicesEnabled: false
     });
     expect(success).toHaveBeenCalledTimes(2);
 

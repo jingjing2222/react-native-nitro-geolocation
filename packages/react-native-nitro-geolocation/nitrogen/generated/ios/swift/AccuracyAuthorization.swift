@@ -17,10 +17,10 @@ public extension AccuracyAuthorization {
    */
   init?(fromString string: String) {
     switch string {
-      case "reduced":
-        self = .reduced
       case "full":
         self = .full
+      case "reduced":
+        self = .reduced
       case "unknown":
         self = .unknown
       default:
@@ -33,10 +33,10 @@ public extension AccuracyAuthorization {
    */
   var stringValue: String {
     switch self {
-      case .reduced:
-        return "reduced"
       case .full:
         return "full"
+      case .reduced:
+        return "reduced"
       case .unknown:
         return "unknown"
     }

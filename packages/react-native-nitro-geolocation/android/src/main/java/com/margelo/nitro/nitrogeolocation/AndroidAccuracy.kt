@@ -1,7 +1,6 @@
 package com.margelo.nitro.nitrogeolocation
 
 import android.location.LocationManager
-import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.Priority
 
 internal enum class AndroidAccuracyMode {
@@ -57,15 +56,6 @@ internal fun AndroidAccuracyResolution.gmsPriority(): Int {
         AndroidAccuracyMode.BALANCED -> Priority.PRIORITY_BALANCED_POWER_ACCURACY
         AndroidAccuracyMode.LOW -> Priority.PRIORITY_LOW_POWER
         AndroidAccuracyMode.PASSIVE -> Priority.PRIORITY_PASSIVE
-    }
-}
-
-internal fun AndroidGranularity?.gmsGranularity(): Int {
-    return when (this) {
-        AndroidGranularity.COARSE -> Granularity.GRANULARITY_COARSE
-        AndroidGranularity.FINE -> Granularity.GRANULARITY_FINE
-        AndroidGranularity.PERMISSION,
-        null -> Granularity.GRANULARITY_PERMISSION_LEVEL
     }
 }
 

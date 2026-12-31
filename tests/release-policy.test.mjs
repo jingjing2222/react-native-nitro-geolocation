@@ -57,3 +57,19 @@ test("only exact stable versions are recognized", () => {
   assert.equal(isStableVersion("02.0.0"), false);
   assert.equal(isStableVersion("2.0.0-rc.3"), false);
 });
+
+test("the independent background release also protects latest", () => {
+  const name = "@react-native-nitro-geolocation/background";
+  assert.equal(
+    resolvePublishTag({ name, version: "1.0.0", tag: "latest" }),
+    "latest"
+  );
+  assert.equal(
+    resolvePublishTag({ name, version: "1.1.0-rc.0", tag: "rc" }),
+    "rc"
+  );
+  assert.throws(
+    () => resolvePublishTag({ name, version: "1.1.0-rc.0", tag: "latest" }),
+    /Only stable/
+  );
+});

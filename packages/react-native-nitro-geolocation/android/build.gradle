@@ -130,7 +130,7 @@ def extractNitroGeolocationPrebuilt = {
     delete(prebuiltJniDir)
     copy {
       from(zipTree(prebuiltAarFile))
-      include("jni/**/*.so")
+      include("jni/**/libnitrogeolocation.so")
       into(prebuiltJniDir)
       eachFile { details ->
         details.relativePath = new RelativePath(true, details.relativePath.segments.drop(1) as String[])
@@ -224,6 +224,7 @@ android {
             "META-INF",
             "META-INF/**",
             "**/libc++_shared.so",
+            "**/libNitroModules.so",
             "**/libfbjni.so",
             "**/libjsi.so",
             "**/libfolly_json.so",

@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       geolocation-version: ${{ steps.release-tag.outputs.version }}
+      background-version: ${{ steps.release-tag.outputs.background }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -69,6 +70,10 @@ jobs:
               | .version
             ' <<< "$PUBLISHED_PACKAGES"
           )"
+          background="$(jq -r '.[] | select(.name == "@react-native-nitro-geolocation/background") | .version' <<< "$PUBLISHED_PACKAGES")"
+          if [ -n "$background" ]; then
+            echo "background=$background" >> "$GITHUB_OUTPUT"
+          fi
           if [ -n "$version" ]; then
             echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
@@ -82,3 +87,13 @@ jobs:
     uses: ./.github/workflows/prebuilt-binaries.yml
     with:
       tag: react-native-nitro-geolocation@${{ needs.release.outputs.geolocation-version }}
+
+  background-prebuilt-binaries:
+    name: Build and upload background release prebuilts
+    needs: release
+    if: needs.release.outputs.background-version != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/prebuilt-binaries.yml
+    with:
+      tag: "@react-native-nitro-geolocation/background@${{ needs.release.outputs.background-version }}"

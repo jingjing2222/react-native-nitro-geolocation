@@ -124,15 +124,3 @@ internal fun classifyLocationSettingsFailure(
 
     return LocationSettingsFailureKind.UNEXPECTED
 }
-
-internal fun <T : Any> runLocationSettingsOperation(
-    onFailure: (Exception) -> Unit,
-    operation: () -> T
-): T? {
-    return try {
-        operation()
-    } catch (exception: Exception) {
-        onFailure(exception)
-        null
-    }
-}

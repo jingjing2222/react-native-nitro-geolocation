@@ -82,10 +82,47 @@ test("SwiftPM artifact preparation creates a complete isolated package", async (
     const packageJson = JSON.parse(
       await readFile(path.join(packageDir, "package.json"), "utf8")
     );
-    const prepared = path.join(cache, packageJson.version, "spm-package-v1");
+    const prepared = path.join(
+      cache,
+      packageJson.version,
+      "NitroGeolocationSPM-v2"
+    );
+    const backgroundDir = path.join(root, "packages/background");
+    await mkdir(path.join(artifacts, "NitroGeolocationBackground.xcframework"));
+    execFileSync(
+      process.execPath,
+      [path.join(backgroundDir, "spm/ensure-artifacts.cjs")],
+      {
+        env: {
+          ...process.env,
+          NITRO_GEOLOCATION_BACKGROUND_SPM_ARTIFACTS_DIR: artifacts,
+          NITRO_GEOLOCATION_SPM_CACHE_DIR: cache
+        }
+      }
+    );
+    const background = require(path.join(backgroundDir, "spm/artifacts.cjs"));
+    const preparedBackground = background.preparedPackagePath({
+      NITRO_GEOLOCATION_SPM_CACHE_DIR: cache
+    });
+    assert.ok(background.isPrepared(preparedBackground));
+    assert.notEqual(preparedBackground, prepared);
+    assert.equal(
+      background.runtimePackagePath(preparedBackground),
+      background.runtimePackagePath(prepared)
+    );
+    for (const directory of [prepared, preparedBackground]) {
+      assert.equal(
+        existsSync(
+          path.join(directory, "prebuilds/spm/NitroModules.xcframework")
+        ),
+        false
+      );
+    }
     assert.equal(existsSync(path.join(prepared, "Package.swift")), true);
     assert.equal(
-      existsSync(path.join(prepared, "prebuilds/spm/NitroModules.xcframework")),
+      existsSync(
+        path.join(cache, "nitro-runtime-0.37.1/NitroModules.xcframework")
+      ),
       true
     );
     assert.equal(
@@ -104,7 +141,8 @@ test("the shipped manifest links both binaries and forces ObjC registration", as
     path.join(packageDir, "Package.swift"),
     "utf8"
   );
-  assert.match(manifest, /NitroModules\.xcframework/);
+  assert.match(manifest, /NitroModulesRuntime/);
+  assert.doesNotMatch(manifest, /NitroModules\.xcframework/);
   assert.match(manifest, /NitroGeolocation\.xcframework/);
   assert.match(manifest, /name: "NitroGeolocationSPM"/);
   assert.match(manifest, /\.unsafeFlags\(\["-ObjC"\]\)/);

@@ -37,8 +37,8 @@ namespace margelo::nitro::nitrogeolocation {
       jni::local_ref<JLocationAuthorizationStatus> authorizationStatus = this->getFieldValue(fieldAuthorizationStatus);
       static const auto fieldLocationServicesEnabled = clazz->getField<jboolean>("locationServicesEnabled");
       jboolean locationServicesEnabled = this->getFieldValue(fieldLocationServicesEnabled);
-      static const auto fieldBackgroundModeEnabled = clazz->getField<jboolean>("backgroundModeEnabled");
-      jboolean backgroundModeEnabled = this->getFieldValue(fieldBackgroundModeEnabled);
+      static const auto fieldIosBackgroundModeEnabled = clazz->getField<jni::JBoolean>("iosBackgroundModeEnabled");
+      jni::local_ref<jni::JBoolean> iosBackgroundModeEnabled = this->getFieldValue(fieldIosBackgroundModeEnabled);
       static const auto fieldGpsAvailable = clazz->getField<jni::JBoolean>("gpsAvailable");
       jni::local_ref<jni::JBoolean> gpsAvailable = this->getFieldValue(fieldGpsAvailable);
       static const auto fieldNetworkAvailable = clazz->getField<jni::JBoolean>("networkAvailable");
@@ -52,7 +52,7 @@ namespace margelo::nitro::nitrogeolocation {
       return LocationProviderStatus(
         authorizationStatus != nullptr ? std::make_optional(authorizationStatus->toCpp()) : std::nullopt,
         static_cast<bool>(locationServicesEnabled),
-        static_cast<bool>(backgroundModeEnabled),
+        iosBackgroundModeEnabled != nullptr ? std::make_optional(static_cast<bool>(iosBackgroundModeEnabled->value())) : std::nullopt,
         gpsAvailable != nullptr ? std::make_optional(static_cast<bool>(gpsAvailable->value())) : std::nullopt,
         networkAvailable != nullptr ? std::make_optional(static_cast<bool>(networkAvailable->value())) : std::nullopt,
         passiveAvailable != nullptr ? std::make_optional(static_cast<bool>(passiveAvailable->value())) : std::nullopt,
@@ -67,14 +67,14 @@ namespace margelo::nitro::nitrogeolocation {
      */
     [[maybe_unused]]
     static jni::local_ref<JLocationProviderStatus::javaobject> fromCpp(const LocationProviderStatus& value) {
-      using JSignature = JLocationProviderStatus(jni::alias_ref<JLocationAuthorizationStatus>, jboolean, jboolean, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
+      using JSignature = JLocationProviderStatus(jni::alias_ref<JLocationAuthorizationStatus>, jboolean, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         value.authorizationStatus.has_value() ? JLocationAuthorizationStatus::fromCpp(value.authorizationStatus.value()) : nullptr,
         value.locationServicesEnabled,
-        value.backgroundModeEnabled,
+        value.iosBackgroundModeEnabled.has_value() ? jni::JBoolean::valueOf(value.iosBackgroundModeEnabled.value()) : nullptr,
         value.gpsAvailable.has_value() ? jni::JBoolean::valueOf(value.gpsAvailable.value()) : nullptr,
         value.networkAvailable.has_value() ? jni::JBoolean::valueOf(value.networkAvailable.value()) : nullptr,
         value.passiveAvailable.has_value() ? jni::JBoolean::valueOf(value.passiveAvailable.value()) : nullptr,

@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/android-boot-e2e.yml'
-      - 'packages/react-native-nitro-geolocation/android/**'
-      - 'packages/react-native-nitro-geolocation/nitrogen/generated/android/**'
+      - 'packages/background/android/**'
+      - 'packages/background/nitrogen/generated/android/**'
       - 'examples/v0.81.1/android/**'
       - 'tests/android/boot-consumer/**'
       - 'scripts/*android-boot*'
@@ -15,8 +15,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/android-boot-e2e.yml'
-      - 'packages/react-native-nitro-geolocation/android/**'
-      - 'packages/react-native-nitro-geolocation/nitrogen/generated/android/**'
+      - 'packages/background/android/**'
+      - 'packages/background/nitrogen/generated/android/**'
       - 'examples/v0.81.1/android/**'
       - 'tests/android/boot-consumer/**'
       - 'scripts/*android-boot*'

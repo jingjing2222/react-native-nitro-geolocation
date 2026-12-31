@@ -1,0 +1,303 @@
+buildscript {
+  ext.getExtOrDefault = {name ->
+    return rootProject.ext.has(name) ? rootProject.ext.get(name) : project.properties['NitroGeolocationBackground_' + name]
+  }
+
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:8.7.2"
+    // noinspection DifferentKotlinGradleVersion
+    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
+  }
+}
+
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+apply from: '../nitrogen/generated/android/nitrogeobackground+autolinking.gradle'
+
+apply plugin: "com.facebook.react"
+apply from: "prebuilt_checksum.gradle"
+
+def getExtOrIntegerDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties["NitroGeolocationBackground_" + name]).toInteger()
+}
+
+def getExtOrDefaultValue(name, defaultValue) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties["NitroGeolocationBackground_" + name] ?: defaultValue)
+}
+
+def getNitroGeolocationBackgroundBooleanProperty(name, defaultValue) {
+  def envName = "NITRO_GEOLOCATION_BACKGROUND_${name.replaceAll(/([A-Z])/, "_\$1").toUpperCase()}"
+  def propertyName = "NitroGeolocationBackground_${name}"
+  def value = rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties[propertyName] ?: System.getenv(envName))
+  return value == null ? defaultValue : !["0", "false", "no", "off"].contains(value.toString().toLowerCase())
+}
+
+def getNitroGeolocationBackgroundStringProperty(name, defaultValue) {
+  def envName = "NITRO_GEOLOCATION_BACKGROUND_${name.replaceAll(/([A-Z])/, "_\$1").toUpperCase()}"
+  def propertyName = "NitroGeolocationBackground_${name}"
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties[propertyName] ?: System.getenv(envName) ?: defaultValue)
+}
+
+def parseMajorMinor(version) {
+  def matcher = (version ?: "") =~ /(\d+)\.(\d+)/
+  return matcher.find() ? "${matcher.group(1)}.${matcher.group(2)}" : null
+}
+
+def readPackageJsonVersion(packageJsonFile) {
+  if (!packageJsonFile.exists()) {
+    return null
+  }
+
+  try {
+    return new groovy.json.JsonSlurper().parse(packageJsonFile).version
+  } catch (Throwable ignored) {
+    return null
+  }
+}
+
+def readNodeModuleVersion(moduleName) {
+  def candidates = [
+    rootProject.file("../node_modules/${moduleName}/package.json"),
+    file("../node_modules/${moduleName}/package.json"),
+    new File(file("..").canonicalFile, "node_modules/${moduleName}/package.json")
+  ]
+
+  for (def candidate : candidates) {
+    def version = readPackageJsonVersion(candidate)
+    if (version != null) {
+      return version
+    }
+  }
+
+  return null
+}
+
+def isNitroGeolocationBackgroundSourceCheckout() {
+  def packageDir = file("..").canonicalFile
+  def workspacePackageJson = new File(packageDir, "../../package.json")
+  if (!workspacePackageJson.exists()) {
+    return false
+  }
+
+  try {
+    def workspacePackage = new groovy.json.JsonSlurper().parse(workspacePackageJson)
+    return workspacePackage.name == "react-native-nitro-geolocation-monorepo"
+  } catch (Throwable ignored) {
+    return false
+  }
+}
+
+def packageJson = new groovy.json.JsonSlurper().parse(file("../package.json"))
+def packageVersion = packageJson.version
+def prebuiltTag = "@react-native-nitro-geolocation/background@${packageVersion}"
+def encodedPrebuiltTag = java.net.URLEncoder.encode(prebuiltTag, "UTF-8").replace("+", "%20")
+def prebuiltAssetName = "react-native-nitro-geolocation-background-${packageVersion}-android.aar"
+def prebuiltUrlBase = getNitroGeolocationBackgroundStringProperty(
+  "prebuiltUrlBase",
+  "https://github.com/jingjing2222/react-native-nitro-geolocation/releases/download/${encodedPrebuiltTag}"
+)
+def prebuiltUrl = "${prebuiltUrlBase}/${prebuiltAssetName}"
+def prebuiltChecksumUrl = "${prebuiltUrl}.sha256"
+def prebuiltCacheDir = new File(getNitroGeolocationBackgroundStringProperty(
+  "prebuiltCacheDir",
+  new File(gradle.gradleUserHomeDir, "caches/react-native-nitro-geolocation-background/${packageVersion}").path
+))
+def prebuiltAarFile = new File(prebuiltCacheDir, prebuiltAssetName)
+def prebuiltChecksumFile = new File(prebuiltCacheDir, "${prebuiltAssetName}.sha256")
+def prebuiltJniDir = file("${buildDir}/generated/prebuilt-jni")
+
+def bundledReactNativeVersion = packageJson.devDependencies["react-native"]
+def bundledNitroModulesVersion = packageJson.devDependencies["react-native-nitro-modules"]
+def consumerReactNativeVersion = readNodeModuleVersion("react-native")
+def consumerNitroModulesVersion = readNodeModuleVersion("react-native-nitro-modules")
+def isAndroidPrebuiltAbiCompatible = {
+  return parseMajorMinor(consumerReactNativeVersion) == parseMajorMinor(bundledReactNativeVersion) &&
+    parseMajorMinor(consumerNitroModulesVersion) == parseMajorMinor(bundledNitroModulesVersion)
+}
+
+def extractNitroGeolocationBackgroundPrebuilt = {
+  try {
+    delete(prebuiltJniDir)
+    copy {
+      from(zipTree(prebuiltAarFile))
+      include("jni/**/libnitrogeobackground.so")
+      into(prebuiltJniDir)
+      eachFile { details ->
+        details.relativePath = new RelativePath(true, details.relativePath.segments.drop(1) as String[])
+      }
+      includeEmptyDirs = false
+    }
+
+    if (fileTree(prebuiltJniDir).matching { include("**/libnitrogeobackground.so") }.empty) {
+      throw new GradleException("AAR did not contain libnitrogeobackground.so")
+    }
+  } catch (Throwable error) {
+    if (prebuiltAarFile.exists()) {
+      prebuiltAarFile.delete()
+    }
+    throw new GradleException("Failed to prepare Android prebuilt native libraries: ${error.message}", error)
+  }
+}
+
+def shouldAttemptPrebuilt = getNitroGeolocationBackgroundBooleanProperty("usePrebuilt", !isNitroGeolocationBackgroundSourceCheckout())
+if (shouldAttemptPrebuilt && !isAndroidPrebuiltAbiCompatible()) {
+  logger.lifecycle(
+    "[NitroGeolocationBackground] Android prebuilt disabled for React Native ${consumerReactNativeVersion ?: 'unknown'} " +
+      "and NitroModules ${consumerNitroModulesVersion ?: 'unknown'}; " +
+      "assets target React Native ${bundledReactNativeVersion} and NitroModules ${bundledNitroModulesVersion}."
+  )
+}
+def prebuiltResolution = shouldAttemptPrebuilt && isAndroidPrebuiltAbiCompatible() ?
+  resolveNitroGeolocationBackgroundPrebuilt(
+    assetName: prebuiltAssetName,
+    assetUrl: prebuiltUrl,
+    checksumUrl: prebuiltChecksumUrl,
+    cacheDir: prebuiltCacheDir
+  ) : null
+def usePrebuilt = prebuiltResolution != null
+
+def preparePrebuiltTaskProvider = null
+if (usePrebuilt) {
+  preparePrebuiltTaskProvider = tasks.register("prepareNitroGeolocationBackgroundPrebuilt") {
+    inputs.file(prebuiltAarFile)
+    inputs.file(prebuiltChecksumFile)
+    inputs.property("verifiedChecksum", prebuiltResolution.checksum)
+    outputs.dir(prebuiltJniDir)
+
+    doLast {
+      extractNitroGeolocationBackgroundPrebuilt()
+    }
+  }
+}
+
+android {
+  namespace "com.margelo.nitro.nitrogeobackground"
+
+  compileSdkVersion getExtOrIntegerDefault("compileSdkVersion")
+
+  ndkVersion getExtOrDefault("ndkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrIntegerDefault("minSdkVersion")
+    targetSdkVersion getExtOrIntegerDefault("targetSdkVersion")
+
+    if (!usePrebuilt) {
+      externalNativeBuild {
+        cmake {
+          cppFlags "-frtti -fexceptions -Wall -fstack-protector-all"
+          arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+          abiFilters (*reactNativeArchitectures())
+
+          buildTypes {
+            debug {
+              cppFlags "-O1 -g"
+            }
+            release {
+              cppFlags "-O2"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (!usePrebuilt) {
+    externalNativeBuild {
+      cmake {
+        path "CMakeLists.txt"
+      }
+    }
+  }
+
+  packagingOptions {
+    excludes = [
+            "META-INF",
+            "META-INF/**",
+            "**/libc++_shared.so",
+            "**/libNitroModules.so",
+            "**/libfbjni.so",
+            "**/libjsi.so",
+            "**/libfolly_json.so",
+            "**/libfolly_runtime.so",
+            "**/libglog.so",
+            "**/libhermes.so",
+            "**/libhermes-executor-debug.so",
+            "**/libhermes_executor.so",
+            "**/libreactnative.so",
+            "**/libreactnativejni.so",
+            "**/libturbomodulejsijni.so",
+            "**/libreact_nativemodule_core.so",
+            "**/libjscexecutor.so"
+    ]
+  }
+
+  buildFeatures {
+    buildConfig true
+    prefab true
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+    }
+  }
+
+  lintOptions {
+    disable "GradleCompatible"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+
+  sourceSets {
+    main {
+      java.srcDirs += [
+        "generated/java",
+        "generated/jni"
+      ]
+      if (usePrebuilt) {
+        jniLibs.srcDirs += [prebuiltJniDir]
+      }
+    }
+  }
+}
+
+if (usePrebuilt) {
+  tasks.matching { task ->
+    task.name == "preBuild" ||
+      task.name.endsWith("PreBuild") ||
+      (task.name.startsWith("merge") && task.name.endsWith("JniLibFolders"))
+  }.configureEach {
+    dependsOn(preparePrebuiltTaskProvider)
+  }
+}
+
+repositories {
+  mavenCentral()
+  google()
+}
+
+def kotlin_version = getExtOrDefault("kotlinVersion")
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+  implementation "com.google.android.gms:play-services-base:${getExtOrDefaultValue('playServicesBaseVersion', '18.5.0')}"
+  implementation "com.google.android.gms:play-services-location:${getExtOrDefaultValue('playServicesLocationVersion', '21.3.0')}"
+  implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+  implementation project(":react-native-nitro-modules")
+  testImplementation "androidx.test:core:1.6.1"
+  testImplementation "junit:junit:4.13.2"
+  testImplementation "org.robolectric:robolectric:4.14.1"
+}

@@ -11,11 +11,10 @@ let package = Package(
             targets: ["NitroGeolocationSPMLinker"]
         ),
     ],
+    dependencies: [
+        .package(path: "../../nitro-runtime-0.37.1"),
+    ],
     targets: [
-        .binaryTarget(
-            name: "NitroModulesBinary",
-            path: "prebuilds/spm/NitroModules.xcframework"
-        ),
         .binaryTarget(
             name: "NitroGeolocationBinary",
             path: "prebuilds/spm/NitroGeolocation.xcframework"
@@ -23,7 +22,7 @@ let package = Package(
         .target(
             name: "NitroGeolocationSPMLinker",
             dependencies: [
-                "NitroModulesBinary",
+                .product(name: "NitroModulesRuntime", package: "nitro-runtime-0.37.1"),
                 "NitroGeolocationBinary",
             ],
             path: "spm/Sources/NitroGeolocationSPMLinker",

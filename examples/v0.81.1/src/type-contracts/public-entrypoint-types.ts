@@ -1,4 +1,3 @@
-import type { NullableDouble } from "react-native-nitro-geolocation";
 import type {
   AccuracyAuthorization as BackgroundAccuracyAuthorization,
   AndroidAccuracyPreset as BackgroundAndroidAccuracyPreset,
@@ -13,7 +12,8 @@ import type {
   LocationProviderUsed as BackgroundLocationProviderUsed,
   NullableDouble as BackgroundNullableDouble,
   PermissionStatus as BackgroundPermissionStatus
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import type { NullableDouble } from "react-native-nitro-geolocation";
 import type {
   AndroidAccuracyPreset as CompatAndroidAccuracyPreset,
   AuthorizationLevel as CompatAuthorizationLevel,

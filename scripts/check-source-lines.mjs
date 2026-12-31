@@ -66,6 +66,8 @@ const budgets = [
     name: "native adapter",
     limit: 900,
     matches: (file) =>
+      file.startsWith("packages/background/ios/") ||
+      file.startsWith("packages/background/android/src/main/") ||
       file.startsWith("packages/react-native-nitro-geolocation/ios/") ||
       file.startsWith(
         "packages/react-native-nitro-geolocation/android/src/main/"

@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { checkBackgroundPermission } from "../background";
+import { NitroGeolocationHybridObject } from "../NitroGeolocationModule";
 import type { PermissionDetails } from "../publicTypes";
 import { buildPermissionDetails } from "./permissionDetails";
 
@@ -8,12 +8,12 @@ import { buildPermissionDetails } from "./permissionDetails";
  * This function never requests permission or opens settings.
  */
 export async function getPermissionDetails(): Promise<PermissionDetails> {
-  const permission = await checkBackgroundPermission();
+  const permission = await NitroGeolocationHybridObject.getPermissionSignals();
 
   return buildPermissionDetails({
     platform: Platform.OS === "ios" ? "ios" : "android",
     foreground: permission.foreground,
-    background: permission.background,
+    background: permission.backgroundGranted ? "granted" : "denied",
     accuracy: permission.accuracyAuthorization ?? "unknown",
     canAskAgain: permission.canAskAgain
   });

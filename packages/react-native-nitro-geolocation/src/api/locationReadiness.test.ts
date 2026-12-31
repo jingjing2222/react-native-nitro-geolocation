@@ -6,8 +6,7 @@ import type {
 import { buildLocationReadiness } from "./locationReadiness";
 
 const providerStatus: LocationProviderStatus = {
-  locationServicesEnabled: true,
-  backgroundModeEnabled: false
+  locationServicesEnabled: true
 };
 
 const cachedPosition: GeolocationResponse = {

@@ -1,2 +1,2 @@
-/// Keeps the two precompiled Nitro frameworks in one SwiftPM product.
+/// Links this module with the shared Nitro runtime.
 public enum NitroGeolocationSPMIntegration {}

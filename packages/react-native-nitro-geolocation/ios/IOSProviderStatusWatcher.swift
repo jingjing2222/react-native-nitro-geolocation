@@ -109,7 +109,7 @@ final class IOSProviderStatusWatcher: NSObject, CLLocationManagerDelegate {
     ) -> Bool {
         return first?.locationServicesEnabled == second.locationServicesEnabled
             && first?.authorizationStatus == second.authorizationStatus
-            && first?.backgroundModeEnabled == second.backgroundModeEnabled
+            && first?.iosBackgroundModeEnabled == second.iosBackgroundModeEnabled
             && first?.gpsAvailable == second.gpsAvailable
             && first?.networkAvailable == second.networkAvailable
             && first?.passiveAvailable == second.passiveAvailable
@@ -123,13 +123,5 @@ final class IOSProviderStatusWatcher: NSObject, CLLocationManagerDelegate {
         } else {
             DispatchQueue.main.sync(execute: action)
         }
-    }
-}
-
-extension NitroGeolocation {
-    func watchProviderStatus(
-        success: @escaping (LocationProviderStatus) -> Void
-    ) -> String {
-        return providerStatusWatcher.watch(success: success)
     }
 }

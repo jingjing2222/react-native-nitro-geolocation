@@ -86,7 +86,7 @@ export default function ProviderStatusWatcherScreen() {
             },
             {
               label: "Background",
-              value: formatBoolean(status?.backgroundModeEnabled),
+              value: formatBoolean(status?.iosBackgroundModeEnabled),
               testID: "provider-status-watcher-background"
             },
             {

@@ -7,12 +7,14 @@ import type { UseWatchPositionOptions, UseWatchPositionResult } from "./types";
 
 const watches = vi.hoisted(() => ({
   watchPosition: vi.fn(),
-  unwatch: vi.fn()
+  unwatch: vi.fn(),
+  getActiveWatches: vi.fn()
 }));
 vi.mock("../api", () => watches);
 vi.mock("../web/watch", () => watches);
 import { useWatchPosition as webHook } from "../web/useWatchPosition";
 import { useWatchPosition as nativeHook } from "./useWatchPosition";
+import { notifyAllWatchesEnded } from "./watchLifecycle";
 
 const position: GeolocationResponse = {
   coords: {
@@ -32,6 +34,9 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   watches.watchPosition.mockReturnValue("watch-token");
+  watches.getActiveWatches.mockReturnValue([
+    { token: "watch-token", kind: "position" }
+  ]);
 });
 afterEach(async () => {
   if (root) await act(() => root?.unmount());
@@ -44,10 +49,83 @@ describe.each([
   ["web", webHook]
 ] as const)("%s hook lifecycle", (_name, useWatch) => {
   let state: UseWatchPositionResult;
-  function Consumer({ enabled }: UseWatchPositionOptions) {
-    state = useWatch({ enabled });
+  function Consumer(options: UseWatchPositionOptions) {
+    state = useWatch(options);
     return null;
   }
+
+  it("restarts once for changed values and keeps equivalent options", async () => {
+    await act(() => {
+      root = create(
+        <Consumer enabled distanceFilter={10} accuracy={{ ios: "best" }} />
+      );
+    });
+    await act(() =>
+      root?.update(
+        <Consumer enabled distanceFilter={10} accuracy={{ ios: "best" }} />
+      )
+    );
+    expect(watches.watchPosition).toHaveBeenCalledTimes(1);
+    await act(() =>
+      root?.update(
+        <Consumer enabled distanceFilter={100} accuracy={{ ios: "best" }} />
+      )
+    );
+    expect(watches.unwatch).toHaveBeenCalledTimes(1);
+    expect(watches.watchPosition).toHaveBeenCalledTimes(2);
+    expect(watches.watchPosition.mock.calls[1][2].distanceFilter).toBe(100);
+    await act(() =>
+      root?.update(
+        <Consumer
+          enabled
+          distanceFilter={100}
+          accuracy={{ ios: "kilometer" }}
+        />
+      )
+    );
+    expect(watches.watchPosition).toHaveBeenCalledTimes(3);
+  });
+
+  it("tracks a native watch ending at maxUpdates and ignores further results", async () => {
+    await act(() => {
+      root = create(<Consumer enabled maxUpdates={1} />);
+    });
+    watches.getActiveWatches.mockReturnValue([]);
+    const [success] = watches.watchPosition.mock.calls[0];
+    await act(async () => {
+      success(position);
+    });
+    expect(state!.position).toBe(position);
+    expect(state!.isWatching).toBe(false);
+    await act(() => success({ ...position, timestamp: 456 }));
+    expect(state!.position).toBe(position);
+  });
+
+  it("keeps transient errors active and observes an explicit stop", async () => {
+    await act(() => {
+      root = create(<Consumer enabled />);
+    });
+    const [, failure] = watches.watchPosition.mock.calls[0];
+    await act(async () => {
+      failure({ code: "timeout", message: "retrying" });
+    });
+    expect(state!.isWatching).toBe(true);
+    await act(() => notifyAllWatchesEnded());
+    expect(state!.isWatching).toBe(false);
+  });
+
+  it("reports an initial failure with no registered watch", async () => {
+    watches.getActiveWatches.mockReturnValue([]);
+    watches.watchPosition.mockImplementation((_success, failure) => {
+      failure({ code: "permissionDenied", message: "denied" });
+      return "never-started";
+    });
+    await act(async () => {
+      root = create(<Consumer enabled />);
+    });
+    expect(state!.error?.code).toBe("permissionDenied");
+    expect(state!.isWatching).toBe(false);
+  });
 
   it("ignores queued positions and errors after disabling and after restarting", async () => {
     await act(() => {

@@ -32,14 +32,16 @@
     "release:version": "yarn changeset version && yarn release:sync-version && yarn workspace docs build && yarn workspace docs check:versions",
     "test:release": "node --test tests/release-policy.test.mjs tests/release-version-sync.test.mjs tests/release-workflow.test.mjs tests/spm-support.test.mjs tests/web-e2e-process.test.mjs",
     "test:release-policy": "node --test tests/release-policy.test.mjs",
-    "test:unit": "yarn workspace react-native-nitro-geolocation test",
+    "test:unit": "yarn workspace react-native-nitro-geolocation test && yarn workspace @react-native-nitro-geolocation/background test",
     "test:ios-location-lifecycle": "bash scripts/test-ios-location-lifecycle.sh",
     "test:e2e:web": "yarn workspace react-native-nitro-geolocation-web-e2e build",
     "test:e2e:rozenite": "yarn workspace @react-native-nitro-geolocation/rozenite-plugin build && node scripts/test-rozenite-e2e.mjs",
     "test:e2e:web:android": "yarn workspace react-native-nitro-geolocation-example test:e2e:web:android",
     "test:e2e:web:ios": "yarn workspace react-native-nitro-geolocation-example test:e2e:web:ios",
     "test:e2e:android": "yarn workspace react-native-nitro-geolocation-example test:e2e:android",
-    "test:e2e:ios": "yarn workspace react-native-nitro-geolocation-example test:e2e:ios"
+    "test:e2e:ios": "yarn workspace react-native-nitro-geolocation-example test:e2e:ios",
+    "codegen": "node scripts/sync-package-sources.mjs && yarn workspace react-native-nitro-geolocation codegen && yarn workspace @react-native-nitro-geolocation/background codegen",
+    "check:packages": "node scripts/sync-package-sources.mjs --check && node scripts/check-package-boundaries.mjs"
   },
   "packageManager": "yarn@4.9.4",
   "devDependencies": {

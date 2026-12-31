@@ -181,6 +181,9 @@ jobs:
             -destination "id=$SIMULATOR_UDID" \
             -derivedDataPath ios/build \
             build
+          if [[ -d ../../packages/background ]]; then
+            ../../scripts/verify-native-separation.sh ios/build/Build/Products/Release-iphonesimulator
+          fi
 
       - name: Save iOS release app cache
         if: steps.ios-app-cache.outputs.cache-hit != 'true'

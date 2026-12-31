@@ -7,11 +7,8 @@ const packageRoot = path.resolve(__dirname, "..");
 const packageJson = JSON.parse(
   readFileSync(path.join(packageRoot, "package.json"), "utf8")
 );
-const cacheRevision = "v1";
-const frameworkNames = [
-  "NitroModules.xcframework",
-  "NitroGeolocation.xcframework"
-];
+const cacheRevision = "v2";
+const frameworkNames = ["NitroGeolocation.xcframework"];
 
 function cacheBaseDirectory(environment = process.env) {
   if (environment.NITRO_GEOLOCATION_SPM_CACHE_DIR) {
@@ -29,12 +26,29 @@ function preparedPackagePath(environment = process.env) {
   return path.join(
     cacheBaseDirectory(environment),
     packageJson.version,
-    `spm-package-${cacheRevision}`
+    `NitroGeolocationSPM-${cacheRevision}`
+  );
+}
+
+function runtimePackagePath(packagePath) {
+  return path.resolve(
+    packagePath,
+    "../..",
+    `nitro-runtime-${packageJson.nitroGeolocation.spmNitroVersion}`
+  );
+}
+
+function isRuntimePrepared(packagePath) {
+  const root = runtimePackagePath(packagePath);
+  return (
+    existsSync(path.join(root, "Package.swift")) &&
+    existsSync(path.join(root, "NitroModules.xcframework"))
   );
 }
 
 function isPrepared(packagePath) {
   return (
+    isRuntimePrepared(packagePath) &&
     existsSync(path.join(packagePath, "Package.swift")) &&
     existsSync(
       path.join(
@@ -77,6 +91,8 @@ module.exports = {
   ensurePreparedPackage,
   frameworkNames,
   isPrepared,
+  isRuntimePrepared,
+  runtimePackagePath,
   packageJson,
   packageRoot,
   preparedPackagePath

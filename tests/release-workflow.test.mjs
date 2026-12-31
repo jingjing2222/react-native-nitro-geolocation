@@ -82,3 +82,42 @@ test("release asset publication targets the repository explicitly", async () => 
     /gh release upload "\$TAG" build\/prebuilt\/\* --repo "\$GITHUB_REPOSITORY" --clobber/
   );
 });
+
+test("prebuilt release targets use independent native projects and artifacts", () => {
+  for (const [variant, directory, prefix, scheme, project] of [
+    [
+      "core",
+      "react-native-nitro-geolocation",
+      "react-native-nitro-geolocation",
+      "NitroGeolocation",
+      "react-native-nitro-geolocation"
+    ],
+    [
+      "background",
+      "background",
+      "react-native-nitro-geolocation-background",
+      "NitroGeolocationBackground",
+      "react-native-nitro-geolocation_background"
+    ]
+  ]) {
+    const result = spawnSync(
+      "bash",
+      [
+        "-c",
+        'source scripts/native-release-target.sh && echo "$PACKAGE_DIR $ASSET_PREFIX $SCHEME $ANDROID_PROJECT"'
+      ],
+      {
+        cwd: root,
+        env: { ...process.env, ROOT_DIR: root, NITRO_RELEASE_VARIANT: variant },
+        encoding: "utf8"
+      }
+    );
+    assert.equal(result.status, 0);
+    assert.equal(
+      result.stdout.trim(),
+      [path.join(root, "packages", directory), prefix, scheme, project].join(
+        " "
+      )
+    );
+  }
+});

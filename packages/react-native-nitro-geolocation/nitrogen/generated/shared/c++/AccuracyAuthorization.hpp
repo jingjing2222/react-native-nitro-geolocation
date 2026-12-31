@@ -29,8 +29,8 @@ namespace margelo::nitro::nitrogeolocation {
    * An enum which can be represented as a JavaScript union (AccuracyAuthorization).
    */
   enum class AccuracyAuthorization {
-    REDUCED      SWIFT_NAME(reduced) = 0,
-    FULL      SWIFT_NAME(full) = 1,
+    FULL      SWIFT_NAME(full) = 0,
+    REDUCED      SWIFT_NAME(reduced) = 1,
     UNKNOWN      SWIFT_NAME(unknown) = 2,
   } CLOSED_ENUM;
 
@@ -44,8 +44,8 @@ namespace margelo::nitro {
     static inline margelo::nitro::nitrogeolocation::AccuracyAuthorization fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("reduced"): return margelo::nitro::nitrogeolocation::AccuracyAuthorization::REDUCED;
         case hashString("full"): return margelo::nitro::nitrogeolocation::AccuracyAuthorization::FULL;
+        case hashString("reduced"): return margelo::nitro::nitrogeolocation::AccuracyAuthorization::REDUCED;
         case hashString("unknown"): return margelo::nitro::nitrogeolocation::AccuracyAuthorization::UNKNOWN;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum AccuracyAuthorization - invalid value!");
@@ -53,8 +53,8 @@ namespace margelo::nitro {
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::nitrogeolocation::AccuracyAuthorization arg) {
       switch (arg) {
-        case margelo::nitro::nitrogeolocation::AccuracyAuthorization::REDUCED: return JSIConverter<std::string>::toJSI(runtime, "reduced");
         case margelo::nitro::nitrogeolocation::AccuracyAuthorization::FULL: return JSIConverter<std::string>::toJSI(runtime, "full");
+        case margelo::nitro::nitrogeolocation::AccuracyAuthorization::REDUCED: return JSIConverter<std::string>::toJSI(runtime, "reduced");
         case margelo::nitro::nitrogeolocation::AccuracyAuthorization::UNKNOWN: return JSIConverter<std::string>::toJSI(runtime, "unknown");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert AccuracyAuthorization to JS - invalid value: "
@@ -67,8 +67,8 @@ namespace margelo::nitro {
       }
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("reduced"):
         case hashString("full"):
+        case hashString("reduced"):
         case hashString("unknown"):
           return true;
         default:

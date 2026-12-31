@@ -1,199 +1,73 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import path from "node:path";
 import test from "node:test";
 import {
-  assertSupportedReleaseVersion,
-  readPodfileLockVersion,
+  documentationVersion,
+  releaseTargets,
   syncPodfileLockVersion,
-  syncVersionedDocumentation,
-  syncVersionedNavigation
+  syncVersionedDocumentation
 } from "../scripts/release-version-sync.mjs";
 
-const root = path.resolve(import.meta.dirname, "..");
+const [core, background] = releaseTargets;
+const manifest = async (relativePath) =>
+  JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
 
-test("example workspace dependencies survive Changesets versioning", async () => {
-  const examplePackage = JSON.parse(
-    await readFile(path.join(root, "examples/v0.81.1/package.json"), "utf8")
-  );
+test("the example keeps the independent workspace links during versioning", async () => {
+  const example = await manifest("../examples/v0.81.1/package.json");
+  for (const name of [
+    core.name,
+    background.name,
+    "@react-native-nitro-geolocation/rozenite-plugin"
+  ]) {
+    assert.equal(example.dependencies[name], "workspace:*");
+  }
+});
 
-  assert.equal(
-    examplePackage.dependencies["react-native-nitro-geolocation"],
-    "workspace:*"
-  );
-  assert.equal(
-    examplePackage.dependencies[
-      "@react-native-nitro-geolocation/rozenite-plugin"
-    ],
-    "workspace:*"
+test("preview documentation targets the first release of each package", () => {
+  assert.equal(documentationVersion(core, "2.1.1"), "3.0.0");
+  assert.equal(documentationVersion(background, "0.0.0"), "1.0.0");
+  assert.equal(documentationVersion(core, "3.0.0-rc.2"), "3.0.0-rc.2");
+  assert.throws(() => documentationVersion(core, "4.0.0"), /Unsupported/);
+  assert.throws(
+    () => documentationVersion(background, "1.0.0-rc.01"),
+    /Unsupported/
   );
 });
 
-test("RC bumps update exact documentation versions without changing the channel", () => {
-  const source = [
-    "Nitro Geolocation 2.0 RC",
-    "yarn add react-native-nitro-geolocation@rc",
-    "yarn add react-native-nitro-geolocation@2.0.0-rc.2",
-    "Reference 2.0.0-rc.2"
+test("package-specific pins change without rewriting other versions or archives", () => {
+  const input = [
+    `yarn add ${core.name}@3.0.0 ${background.name}@1.0.0`,
+    `npm install ${core.name}@2.1.1`,
+    `npx expo install react-native-nitro-modules@0.37.1 ${core.name}@3.0.0`,
+    "Version 3.0.0 links to /v2/guide/"
   ].join("\n");
-
+  const updated = syncVersionedDocumentation(input, core, "3.0.1");
   assert.equal(
-    syncVersionedDocumentation(source, "2.0.0-rc.3", "2.0.0-rc.2"),
-    [
-      "Nitro Geolocation 2.0 RC",
-      "yarn add react-native-nitro-geolocation@rc",
-      "yarn add react-native-nitro-geolocation@2.0.0-rc.3",
-      "Reference 2.0.0-rc.3"
-    ].join("\n")
+    updated,
+    input.replaceAll(`${core.name}@3.0.0`, `${core.name}@3.0.1`)
   );
+  const rc = syncVersionedDocumentation(updated, background, "1.1.0-rc.1");
+  assert.equal(rc, updated.replace("@1.0.0", "@1.1.0-rc.1"));
+  const final = syncVersionedDocumentation(rc, background, "1.1.0");
+  assert.equal(final, updated.replace("@1.0.0", "@1.1.0"));
+  assert.equal(syncVersionedDocumentation(final, core, "3.0.1"), final);
 });
 
-test("stable installs pin the released version", () => {
-  const source = [
-    "Nitro Geolocation 2.0 RC",
-    "npm install react-native-nitro-geolocation@rc",
-    "npm install react-native-nitro-geolocation@2.0.0-rc.3",
-    "yarn add react-native-nitro-modules react-native-nitro-geolocation",
-    "npx expo install react-native-nitro-geolocation react-native-nitro-modules",
-    "import { getCurrentPosition } from 'react-native-nitro-geolocation';"
-  ].join("\n");
-
+test("Podfile.lock requires one exact entry per native module", () => {
+  const input =
+    "PODS:\n  - NitroGeolocation (2.1.1):\n  - NitroGeolocationBackground (0.0.0):\n  - NitroModules (0.35.10):\n";
+  const first = syncPodfileLockVersion(input, core, "3.0.0");
+  assert.equal(first, input.replace("2.1.1", "3.0.0"));
   assert.equal(
-    syncVersionedDocumentation(source, "2.0.0", "2.0.0-rc.3"),
-    [
-      "Nitro Geolocation 2.0",
-      "npm install react-native-nitro-geolocation@2.0.0",
-      "npm install react-native-nitro-geolocation@2.0.0",
-      "yarn add react-native-nitro-modules react-native-nitro-geolocation@2.0.0",
-      "npx expo install react-native-nitro-geolocation@2.0.0 react-native-nitro-modules",
-      "import { getCurrentPosition } from 'react-native-nitro-geolocation';"
-    ].join("\n")
-  );
-  assert.equal(
-    syncVersionedDocumentation(
-      "npm install react-native-nitro-geolocation@2.0.0",
-      "2.0.1",
-      "2.0.0"
-    ),
-    "npm install react-native-nitro-geolocation@2.0.1"
-  );
-});
-
-test("Podfile.lock synchronization requires one exact pod entry", () => {
-  assert.equal(
-    readPodfileLockVersion(
-      "PODS:\n  - NitroGeolocation (2.0.0-rc.2):\n    - boost\n"
-    ),
-    "2.0.0-rc.2"
-  );
-  assert.equal(
-    syncPodfileLockVersion(
-      "PODS:\n  - NitroGeolocation (2.0.0-rc.2):\n    - boost\n",
-      "2.0.0-rc.3"
-    ),
-    "PODS:\n  - NitroGeolocation (2.0.0-rc.3):\n    - boost\n"
+    syncPodfileLockVersion(first, background, "1.0.0"),
+    first.replace("Background (0.0.0)", "Background (1.0.0)")
   );
   assert.throws(
-    () => syncPodfileLockVersion("PODS:\n", "2.0.0-rc.3"),
+    () => syncPodfileLockVersion("PODS:\n", core, "3.0.0"),
     /exactly one/
   );
-});
-
-test("the scoped 2.x synchronizer rejects unrelated versions", () => {
-  assert.doesNotThrow(() => assertSupportedReleaseVersion("2.0.0-rc.3"));
-  assert.doesNotThrow(() => assertSupportedReleaseVersion("2.0.0"));
-  assert.doesNotThrow(() => assertSupportedReleaseVersion("2.0.1"));
   assert.throws(
-    () => assertSupportedReleaseVersion("3.0.0"),
-    /does not support/
-  );
-});
-
-test("stable navigation drops RC markers and links to the versioned 1.x archive", async () => {
-  const source = await readFile(
-    path.join(root, "docs/docs/v2/_nav.json"),
-    "utf8"
-  );
-  assert.equal(syncVersionedNavigation(source, "2.0.0-rc.6"), source);
-  const stable = syncVersionedNavigation(source, "2.0.0");
-  assert.ok(!stable.includes('"RC"'));
-  assert.ok(!stable.includes("2.0 RC"));
-  assert.ok(
-    stable.includes("https://react-native-nitro-geolocation.pages.dev/v1/")
-  );
-  assert.equal(syncVersionedNavigation(stable, "2.0.0"), stable);
-});
-
-test("stable synchronization updates actual readiness policy and package README", async () => {
-  const version = JSON.parse(
-    await readFile(
-      path.join(root, "packages/react-native-nitro-geolocation/package.json"),
-      "utf8"
-    )
-  ).version;
-  for (const file of [
-    "docs/docs/v2/guide/release-readiness.md",
-    "packages/react-native-nitro-geolocation/README.md"
-  ]) {
-    const source = await readFile(path.join(root, file), "utf8");
-    const stable = syncVersionedDocumentation(source, "2.0.0", version);
-    assert.ok(!stable.includes("**release candidate**"));
-    assert.ok(!stable.includes("README documents RC contracts"));
-    assert.ok(!stable.includes("@rc"));
-    assert.ok(!stable.includes("/v2/"));
-    assert.ok(stable.includes("/v1/"));
-    assert.equal(syncVersionedDocumentation(stable, "2.0.0", "2.0.0"), stable);
-  }
-});
-
-test("stable onboarding describes the stable channel without changing RC sources", async () => {
-  const version = JSON.parse(
-    await readFile(
-      path.join(root, "packages/react-native-nitro-geolocation/package.json"),
-      "utf8"
-    )
-  ).version;
-
-  for (const file of [
-    "docs/docs/v2/index.md",
-    "docs/docs/v2/guide/index.md",
-    "docs/docs/v2/guide/quick-start.md",
-    "docs/docs/v2/guide/upgrade-from-v1.md"
-  ]) {
-    const source = await readFile(path.join(root, file), "utf8");
-    const stable = syncVersionedDocumentation(source, "2.0.0", version);
-    assert.doesNotMatch(stable, /\bRC\b|release[ -]candidates?|@rc/i, file);
-    assert.doesNotMatch(stable, /\/v2\//, file);
-    assert.equal(syncVersionedDocumentation(stable, "2.0.0", "2.0.0"), stable);
-    if (version.includes("-rc.")) {
-      assert.equal(
-        syncVersionedDocumentation(source, version, version),
-        source
-      );
-    }
-  }
-
-  const guide = syncVersionedDocumentation(
-    await readFile(path.join(root, "docs/docs/v2/guide/index.md"), "utf8"),
-    "2.0.0",
-    version
-  );
-  assert.match(
-    guide,
-    /Stable 2\.x releases preserve the documented public contracts/
-  );
-  assert.match(guide, /tested 1\.x rollback branch/);
-  const quickStart = syncVersionedDocumentation(
-    await readFile(
-      path.join(root, "docs/docs/v2/guide/quick-start.md"),
-      "utf8"
-    ),
-    "2.0.0",
-    version
-  );
-  assert.match(quickStart, /Install the stable release from npm:/);
-  assert.match(
-    quickStart,
-    /npm install react-native-nitro-modules react-native-nitro-geolocation@2\.0\.0\n/
+    () => syncPodfileLockVersion(input + input, background, "1.0.0"),
+    /exactly one/
   );
 });

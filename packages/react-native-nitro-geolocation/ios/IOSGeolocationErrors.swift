@@ -16,52 +16,10 @@ func createLocationError(code: LocationErrorCode, message: String) -> LocationEr
     )
 }
 
-func createLocationProviderStatus() -> LocationProviderStatus {
-    return createLocationProviderStatus(
-        locationServicesEnabled: CLLocationManager.locationServicesEnabled()
-    )
-}
-
-func createLocationProviderStatus(
-    locationServicesEnabled: Bool
-) -> LocationProviderStatus {
-    return LocationProviderStatus(
-        authorizationStatus: mapLocationAuthorizationStatus(CLLocationManager.authorizationStatus()),
-        locationServicesEnabled: locationServicesEnabled,
-        backgroundModeEnabled: isLocationBackgroundModeEnabled(),
-        gpsAvailable: nil,
-        networkAvailable: nil,
-        passiveAvailable: nil,
-        googlePlayServicesAvailable: nil,
-        googleLocationAccuracyEnabled: nil
-    )
-}
-
-func mapLocationAuthorizationStatus(_ status: CLAuthorizationStatus) -> LocationAuthorizationStatus {
-    switch status {
-    case .authorizedAlways: return .always
-    case .authorizedWhenInUse: return .wheninuse
-    case .denied: return .denied
-    case .restricted: return .restricted
-    case .notDetermined: return .undetermined
-    @unknown default: return .undetermined
-    }
-}
-
 func createLocationSettingsResult() -> LocationSettingsResult {
     let providerStatus = createLocationProviderStatus()
     return LocationSettingsResult(
         outcome: providerStatus.locationServicesEnabled ? .satisfied : .unavailable,
         providerStatus: providerStatus
     )
-}
-
-func isLocationBackgroundModeEnabled() -> Bool {
-    guard let backgroundModes = Bundle.main.object(
-        forInfoDictionaryKey: "UIBackgroundModes"
-    ) as? [String] else {
-        return false
-    }
-
-    return backgroundModes.contains("location")
 }

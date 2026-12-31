@@ -166,8 +166,7 @@ export function hasServicesEnabled(): Promise<boolean> {
 export function getProviderStatus(): Promise<LocationProviderStatus> {
   const enabled = Boolean(getGeolocation());
   return Promise.resolve({
-    locationServicesEnabled: enabled,
-    backgroundModeEnabled: false
+    locationServicesEnabled: enabled
   });
 }
 
@@ -210,8 +209,7 @@ export async function getLocationReadiness(): Promise<LocationReadiness> {
   const now = Date.now();
   const observedPermission = applyRecentWebPermissionEvidence(permission, now);
   const providerStatus: LocationProviderStatus = {
-    locationServicesEnabled: environmentSupported,
-    backgroundModeEnabled: false
+    locationServicesEnabled: environmentSupported
   };
   const availability = buildWebLocationAvailability(
     environmentSupported,
@@ -240,13 +238,6 @@ export function requestLocationSettings(
       : "unavailable",
     providerStatus
   }));
-}
-
-/** Detailed alias for the deterministic settings result used by native. */
-export function requestLocationSettingsDetailed(
-  options?: LocationSettingsOptions
-): Promise<LocationSettingsResult> {
-  return requestLocationSettings(options);
 }
 
 export function getAccuracyAuthorization(): Promise<AccuracyAuthorization> {

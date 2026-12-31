@@ -42,6 +42,9 @@ namespace margelo::nitro::nitrogeolocation {
     static jni::alias_ref<JIOSAccuracyPreset> fromCpp(IOSAccuracyPreset value) {
       static const auto clazz = javaClassStatic();
       switch (value) {
+        case IOSAccuracyPreset::REDUCED:
+          static const auto fieldREDUCED = clazz->getStaticField<JIOSAccuracyPreset>("REDUCED");
+          return clazz->getStaticFieldValue(fieldREDUCED);
         case IOSAccuracyPreset::BESTFORNAVIGATION:
           static const auto fieldBESTFORNAVIGATION = clazz->getStaticField<JIOSAccuracyPreset>("BESTFORNAVIGATION");
           return clazz->getStaticFieldValue(fieldBESTFORNAVIGATION);
@@ -60,9 +63,6 @@ namespace margelo::nitro::nitrogeolocation {
         case IOSAccuracyPreset::THREEKILOMETERS:
           static const auto fieldTHREEKILOMETERS = clazz->getStaticField<JIOSAccuracyPreset>("THREEKILOMETERS");
           return clazz->getStaticFieldValue(fieldTHREEKILOMETERS);
-        case IOSAccuracyPreset::REDUCED:
-          static const auto fieldREDUCED = clazz->getStaticField<JIOSAccuracyPreset>("REDUCED");
-          return clazz->getStaticFieldValue(fieldREDUCED);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

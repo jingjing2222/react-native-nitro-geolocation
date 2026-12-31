@@ -1,0 +1,307 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const root = path.resolve(import.meta.dirname, "..");
+const core = "react-native-nitro-geolocation";
+const background = "@react-native-nitro-geolocation/background";
+const source = path.join(root, "packages", core);
+const scratch = mkdtempSync(path.join(tmpdir(), "nitro-package-boundaries-"));
+const read = (file) => readFileSync(file, "utf8");
+const run = (cmd, args, cwd) => {
+  try {
+    return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: "pipe" });
+  } catch (error) {
+    console.error(error.stdout, error.stderr);
+    throw error;
+  }
+};
+
+function pack(folder) {
+  const [metadata] = JSON.parse(
+    run(
+      "npm",
+      ["pack", "--ignore-scripts", "--json", "--pack-destination", scratch],
+      path.join(root, "packages", folder)
+    )
+  );
+  assert.ok(
+    !metadata.files.some(
+      ({ path }) => path.includes("/test/") || /\.(test|spec)\.tsx?$/.test(path)
+    )
+  );
+  return path.join(scratch, metadata.filename);
+}
+
+const coreContract = `
+import { getCurrentPosition, getPermissionDetails, useWatchPosition, requestLocationSettings } from "react-native-nitro-geolocation";
+import compat from "react-native-nitro-geolocation/compat";
+const id: number = compat.watchPosition(() => {});
+compat.clearWatch(id);
+getCurrentPosition();
+getPermissionDetails();
+requestLocationSettings();
+useWatchPosition({enabled: false});
+// @ts-expect-error Background methods live only in the tracking package.
+import { startBackgroundLocation as legacy } from "react-native-nitro-geolocation";
+// @ts-expect-error The legacy subpath must not resolve.
+import { getStoredBackgroundLocations as old } from "react-native-nitro-geolocation/background";
+// @ts-expect-error Removed alias.
+import { requestLocationSettingsDetailed } from "react-native-nitro-geolocation";
+`;
+const trackingContract = `
+import { startBackgroundLocation, checkBackgroundPermission, getStoredBackgroundLocations,
+  registerBackgroundTask, startActivityRecognition } from "@react-native-nitro-geolocation/background";
+startBackgroundLocation({trackingMode: "significantChanges"});
+getStoredBackgroundLocations({order: "desc", limit: 1});
+registerBackgroundTask(async event => { if (event.type === "location") event.location.coords.latitude; });
+checkBackgroundPermission().then(permission => {
+  const action: "none" | "requestForeground" | "requestBackground" | "openSettings" | "restricted" = permission.nextAction;
+  // @ts-expect-error The legacy flags could contradict one another.
+  permission.needsSettingsRedirect;
+});
+// @ts-expect-error The background package exposes no foreground watches.
+import { watchPosition as misplaced } from "@react-native-nitro-geolocation/background";
+// @ts-expect-error Only tracking options control the pause policy.
+startActivityRecognition({stopOnStill: true});
+// @ts-expect-error An explicit tracking mode replaces the redundant iOS flag.
+startBackgroundLocation({ios: {useSignificantChanges: true}});
+`;
+
+function prepareConsumer(app, names, archives) {
+  const fixture = path.join(root, "examples/v0.87.1");
+  for (const file of [
+    "package.json",
+    "permission.ts",
+    "react-native.config.js"
+  ]) {
+    copyFileSync(path.join(fixture, file), path.join(app, file));
+  }
+  run(
+    process.execPath,
+    [
+      path.join(root, "scripts/prepare-spm-consumer.mjs"),
+      names[0] === core ? "core" : "background",
+      ...names.map((name) => archives.get(name))
+    ],
+    app
+  );
+  const dependencies = JSON.parse(
+    read(path.join(app, "package.json"))
+  ).dependencies;
+  for (const name of [core, background]) {
+    assert.equal(
+      dependencies[name],
+      names.includes(name) ? `file:${archives.get(name)}` : undefined
+    );
+  }
+  // Keep the offline install focused on the two tarballs. The host dependencies
+  // are supplied below from the workspace.
+  writeFileSync(path.join(app, "package.json"), '{"private":true}');
+}
+
+function verifyDoctor(app, names) {
+  const modules = path.join(app, "node_modules");
+  const inspect = (name) => {
+    const doctor = path.join(modules, name, "scripts", "doctor.mjs");
+    const result = spawnSync(
+      process.execPath,
+      [doctor, "doctor", "--json", "--project", app],
+      { encoding: "utf8" }
+    );
+    assert.ok(result.status === 0 || result.status === 1, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const hasConflict = (report) =>
+    report.checks.some(
+      ({ code }) => code === "background-duplicate-registration"
+    );
+  for (const name of names) assert.equal(hasConflict(inspect(name)), false);
+  if (!names.includes(background)) return;
+  for (const parent of [
+    "legacy-library",
+    "@acme/library",
+    ".pnpm/legacy@1.0.0"
+  ]) {
+    const nested = path.join(modules, parent, "node_modules", core);
+    mkdirSync(nested, { recursive: true });
+    writeFileSync(
+      path.join(nested, "package.json"),
+      JSON.stringify({
+        name: core,
+        version: "2.1.1",
+        exports: { "./background": "./src/background/index.ts" }
+      })
+    );
+    const conflict = inspect(background);
+    assert.equal(hasConflict(conflict), true, parent);
+    assert.equal(conflict.ok, false);
+    rmSync(nested, { recursive: true });
+    assert.equal(hasConflict(inspect(background)), false, parent);
+  }
+}
+
+function verifyPackage(directory, name) {
+  const manifest = JSON.parse(read(path.join(directory, "package.json")));
+  assert.equal(manifest.name, name);
+  for (const field of [
+    "dependencies",
+    "peerDependencies",
+    "optionalDependencies",
+    "devDependencies"
+  ]) {
+    for (const other of [core, background])
+      assert.equal(manifest[field]?.[other], undefined);
+  }
+  const tracking = name === background;
+  const module = tracking ? "NitroGeolocationBackground" : "NitroGeolocation";
+  const library = tracking ? "nitrogeobackground" : "nitrogeolocation";
+  const xml = read(
+    path.join(directory, "android/src/main/AndroidManifest.xml")
+  );
+  for (const [tag, count] of [
+    ["uses-permission", 5],
+    ["service", 3],
+    ["receiver", 4]
+  ]) {
+    assert.equal(xml.split(`<${tag}`).length - 1, tracking ? count : 0);
+  }
+  const expected = tracking
+    ? ["NitroBackgroundLocation"]
+    : ["NitroGeolocation", "NitroGeolocationCompat"];
+  const swift = read(
+    path.join(directory, "nitrogen/generated/ios", `${module}Autolinking.swift`)
+  );
+  const android = read(
+    path.join(directory, "nitrogen/generated/android", `${library}OnLoad.cpp`)
+  );
+  for (const object of [
+    "NitroGeolocation",
+    "NitroGeolocationCompat",
+    "NitroBackgroundLocation"
+  ]) {
+    assert.equal(
+      swift.split(`func create${object}(`).length - 1,
+      Number(expected.includes(object))
+    );
+    assert.equal(
+      android.split(`"${object}"`).length - 1,
+      Number(expected.includes(object))
+    );
+  }
+  assert.equal(manifest.exports["./background"], undefined);
+  assert.ok(
+    !read(path.join(directory, manifest.exports["."].browser)).includes(
+      "react-native-nitro-modules"
+    )
+  );
+}
+
+try {
+  const archives = new Map([
+    [core, pack(core)],
+    [background, pack("background")]
+  ]);
+  for (const names of [[core], [background], [core, background]]) {
+    const app = mkdtempSync(path.join(scratch, "consumer-"));
+    prepareConsumer(app, names, archives);
+    run(
+      "npm",
+      [
+        "install",
+        "--ignore-scripts",
+        "--offline",
+        "--legacy-peer-deps",
+        "--no-audit",
+        "--no-fund",
+        ...names.map((name) => archives.get(name))
+      ],
+      app
+    );
+    const modules = path.join(app, "node_modules");
+    for (const dep of [
+      "react",
+      "@types/react",
+      "react-native",
+      "react-native-nitro-modules",
+      "expo"
+    ]) {
+      const dest = path.join(modules, dep);
+      mkdirSync(path.dirname(dest), { recursive: true });
+      symlinkSync(path.resolve(source, "node_modules", dep), dest, "dir");
+    }
+    for (const name of names) verifyPackage(path.join(modules, name), name);
+    verifyDoctor(app, names);
+    const contract = [
+      names.includes(core) ? coreContract : "",
+      names.includes(background) ? trackingContract : "",
+      names.length === 2
+        ? `
+        const provider: import("react-native-nitro-geolocation").LocationProviderStatus =
+          {} as import("@react-native-nitro-geolocation/background").LocationProviderStatus;
+      `
+        : ""
+    ].join("\n");
+    writeFileSync(path.join(app, "consumer.ts"), contract);
+    run(
+      path.join(source, "node_modules/.bin/tsc"),
+      [
+        "--noEmit",
+        "--skipLibCheck",
+        "--strict",
+        "--target",
+        "es2022",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "--jsx",
+        "react-jsx",
+        "permission.ts",
+        "consumer.ts"
+      ],
+      app
+    );
+
+    const require = createRequire(path.join(app, "package.json"));
+    const config = require(path.join(app, "react-native.config.js"));
+    assert.equal(
+      config.dependencies["react-native-nitro-modules"].platforms.ios,
+      null
+    );
+    const plugins = names.map((name) =>
+      require(path.join(modules, name, "app.plugin.js"))
+    );
+    for (const order of [plugins, [...plugins].reverse()]) {
+      const plist = { NSLocationWhenInUseUsageDescription: "App copy" };
+      const manifest = {};
+      for (const plugin of order) {
+        plugin.applyInfoPlist(plist);
+        plugin.applyAndroidManifest(manifest);
+      }
+      assert.equal(plist.NSLocationWhenInUseUsageDescription, "App copy");
+      assert.equal(
+        Boolean(plist.NSMotionUsageDescription),
+        names.includes(background)
+      );
+      assert.equal(
+        manifest["uses-permission"].length,
+        names.includes(background) ? 6 : 2
+      );
+    }
+    console.log("Verified packed install", names.join(" + "));
+  }
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}

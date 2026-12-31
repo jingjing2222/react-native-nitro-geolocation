@@ -22,12 +22,6 @@
       "react-native": "./src/compat/index.tsx",
       "default": "./src/compat/index.tsx"
     },
-    "./background": {
-      "types": "./src/background/index.ts",
-      "browser": "./src/background/index.web.ts",
-      "react-native": "./src/background/index.ts",
-      "default": "./src/background/index.ts"
-    },
     "./spm": {
       "require": "./spm/config.cjs",
       "default": "./spm/config.cjs"
@@ -37,9 +31,6 @@
     "*": {
       "compat": [
         "src/compat/index.tsx"
-      ],
-      "background": [
-        "src/background/index.ts"
       ]
     }
   },
@@ -51,7 +42,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest --run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "codegen": "nitrogen"
   },
   "author": "jingjing2222",
   "license": "MIT",
@@ -74,7 +66,8 @@
   "homepage": "https://react-native-nitro-geolocation.pages.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jingjing2222/react-native-nitro-geolocation.git"
+    "url": "git+https://github.com/jingjing2222/react-native-nitro-geolocation.git",
+    "directory": "packages/react-native-nitro-geolocation"
   },
   "files": [
     "src",
@@ -97,6 +90,7 @@
     "ios/**/*.cpp",
     "ios/**/*.swift",
     "ios/PrivacyInfo.xcprivacy",
+    "spm/runtime/Package.swift",
     "Package.swift",
     "react-native.config.js",
     "!src/**/*.test.ts",
@@ -104,7 +98,9 @@
     "!src/**/*.spec.ts",
     "!src/**/*.spec.tsx",
     "*.podspec",
-    "README.md"
+    "README.md",
+    "!android/src/test/**",
+    "!android/src/androidTest/**"
   ],
   "devDependencies": {
     "@granite-js/vitest": "1.0.23",
@@ -113,6 +109,7 @@
     "@types/react": "^19.1.0",
     "@types/react-test-renderer": "^19.1.0",
     "expo": "^57.0.0",
+    "nitrogen": "0.35.10",
     "react": "19.1.0",
     "react-native": "0.81.1",
     "react-native-nitro-modules": "0.35.10",

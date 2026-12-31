@@ -12,8 +12,24 @@ android {
         versionCode 1
         versionName '1.0'
     }
+
+    // Keep the boot regression APK on the standalone background dependency.
+    buildTypes {
+        coreOnly {
+            initWith debug
+            matchingFallbacks = ['debug']
+        }
+        combined {
+            initWith debug
+            matchingFallbacks = ['debug']
+        }
+    }
 }
 
 dependencies {
-    implementation project(':react-native-nitro-geolocation')
+    debugImplementation project(':react-native-nitro-geolocation_background')
+    releaseImplementation project(':react-native-nitro-geolocation_background')
+    coreOnlyImplementation project(':react-native-nitro-geolocation')
+    combinedImplementation project(':react-native-nitro-geolocation')
+    combinedImplementation project(':react-native-nitro-geolocation_background')
 }

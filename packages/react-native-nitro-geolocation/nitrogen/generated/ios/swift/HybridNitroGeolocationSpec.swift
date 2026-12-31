@@ -10,11 +10,12 @@ import NitroModules
 /// See ``HybridNitroGeolocationSpec``
 public protocol HybridNitroGeolocationSpec_protocol: HybridObject {
   // Properties
-
+  
 
   // Methods
   func setConfiguration(config: GeolocationConfiguration) throws -> Void
   func checkPermission() throws -> Promise<PermissionStatus>
+  func getPermissionSignals() throws -> Promise<PermissionSignals>
   func requestPermission(success: @escaping (_ status: PermissionStatus) -> Void, error: ((_ error: LocationError) -> Void)?) throws -> Void
   func hasServicesEnabled() throws -> Promise<Bool>
   func getProviderStatus() throws -> Promise<LocationProviderStatus>

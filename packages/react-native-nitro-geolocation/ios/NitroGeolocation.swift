@@ -53,6 +53,18 @@ class NitroGeolocation: HybridNitroGeolocationSpec {
         }
     }
 
+    func getPermissionSignals() throws -> Promise<PermissionSignals> {
+        return Promise.async {
+            let status = CLLocationManager.authorizationStatus()
+            return PermissionSignals(
+                foreground: mapCLAuthorizationStatus(status),
+                backgroundGranted: status == .authorizedAlways,
+                accuracyAuthorization: currentAccuracyAuthorizationOnMain(from: self.locationManager),
+                canAskAgain: status == .notDetermined
+            )
+        }
+    }
+
     func requestPermission(
         success: @escaping (PermissionStatus) -> Void,
         error: ((LocationError) -> Void)?
@@ -71,65 +83,6 @@ class NitroGeolocation: HybridNitroGeolocationSpec {
             }
             self.requestSystemPermission(for: self.determineAuthorizationLevel())
         }
-    }
-
-    // MARK: - Provider/Settings API
-
-    func hasServicesEnabled() throws -> Promise<Bool> {
-        return Promise.async {
-            return CLLocationManager.locationServicesEnabled()
-        }
-    }
-
-    func getProviderStatus() throws -> Promise<LocationProviderStatus> {
-        return Promise.async {
-            return createLocationProviderStatus()
-        }
-    }
-
-    func getLocationAvailability() throws -> Promise<LocationAvailability> {
-        return Promise.async {
-            guard CLLocationManager.locationServicesEnabled() else {
-                return LocationAvailability(
-                    available: false,
-                    reason: "locationServicesDisabled"
-                )
-            }
-
-            let status = CLLocationManager.authorizationStatus()
-            switch status {
-            case .authorizedAlways, .authorizedWhenInUse:
-                return LocationAvailability(available: true, reason: nil)
-            case .notDetermined:
-                return LocationAvailability(
-                    available: false,
-                    reason: "permissionUndetermined"
-                )
-            case .denied:
-                return LocationAvailability(
-                    available: false,
-                    reason: "permissionDenied"
-                )
-            case .restricted:
-                return LocationAvailability(
-                    available: false,
-                    reason: "permissionRestricted"
-                )
-            @unknown default:
-                return LocationAvailability(
-                    available: false,
-                    reason: "authorizationUnknown"
-                )
-            }
-        }
-    }
-
-    func requestLocationSettings(
-        success: @escaping (LocationSettingsResult) -> Void,
-        options: LocationSettingsOptions,
-        error: ((LocationError) -> Void)?
-    ) throws -> Void {
-        success(createLocationSettingsResult())
     }
 
     func getAccuracyAuthorization() throws -> Promise<AccuracyAuthorization> {

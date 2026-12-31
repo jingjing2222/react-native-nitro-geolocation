@@ -20,9 +20,6 @@ import java.util.Objects
 data class GeolocationConfiguration(
   @DoNotStrip
   @Keep
-  val autoRequestPermission: Boolean?,
-  @DoNotStrip
-  @Keep
   val authorizationLevel: AuthorizationLevel?,
   @DoNotStrip
   @Keep
@@ -36,15 +33,13 @@ data class GeolocationConfiguration(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is GeolocationConfiguration) return false
-    return Objects.deepEquals(this.autoRequestPermission, other.autoRequestPermission)
-      && Objects.deepEquals(this.authorizationLevel, other.authorizationLevel)
+    return Objects.deepEquals(this.authorizationLevel, other.authorizationLevel)
       && Objects.deepEquals(this.enableBackgroundLocationUpdates, other.enableBackgroundLocationUpdates)
       && Objects.deepEquals(this.locationProvider, other.locationProvider)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
-      autoRequestPermission,
       authorizationLevel,
       enableBackgroundLocationUpdates,
       locationProvider
@@ -59,8 +54,8 @@ data class GeolocationConfiguration(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(autoRequestPermission: Boolean?, authorizationLevel: AuthorizationLevel?, enableBackgroundLocationUpdates: Boolean?, locationProvider: LocationProvider?): GeolocationConfiguration {
-      return GeolocationConfiguration(autoRequestPermission, authorizationLevel, enableBackgroundLocationUpdates, locationProvider)
+    private fun fromCpp(authorizationLevel: AuthorizationLevel?, enableBackgroundLocationUpdates: Boolean?, locationProvider: LocationProvider?): GeolocationConfiguration {
+      return GeolocationConfiguration(authorizationLevel, enableBackgroundLocationUpdates, locationProvider)
     }
   }
 }

@@ -1,14 +1,6 @@
-import { NitroModules } from "react-native-nitro-modules";
-import type { NitroGeolocationCompat } from "../NitroGeolocationCompat.nitro";
+import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationCompatModule";
 
-/**
- * Stops observing all location updates.
- * This will clear all active watch sessions.
- */
+/** Stop the subscriptions on the same instance that created the watch IDs. */
 export function stopObserving(): void {
-  const nitroGeolocation =
-    NitroModules.createHybridObject<NitroGeolocationCompat>(
-      "NitroGeolocationCompat"
-    );
-  nitroGeolocation.stopObserving();
+  NitroGeolocationHybridCompatObject.stopObserving();
 }

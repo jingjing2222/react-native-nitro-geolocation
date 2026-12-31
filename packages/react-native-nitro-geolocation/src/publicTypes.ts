@@ -192,15 +192,6 @@ export type LocationProvider = "playServices" | "android" | "auto";
 
 export interface GeolocationConfiguration {
   /**
-   * @deprecated This option is accepted for backward compatibility only.
-   * `setConfiguration()` does not request permission. Call
-   * `requestPermission()` explicitly when your app is ready to show the native
-   * permission prompt.
-   * @default false
-   */
-  autoRequestPermission?: boolean;
-
-  /**
    * iOS authorization level.
    *
    * `auto` selects a level from the usage-description keys in Info.plist.

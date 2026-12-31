@@ -50,12 +50,13 @@ namespace margelo::nitro::nitrogeolocation {
 
   public:
     // Properties
-
+    
 
   public:
     // Methods
     void setConfiguration(const GeolocationConfiguration& config) override;
     std::shared_ptr<Promise<PermissionStatus>> checkPermission() override;
+    std::shared_ptr<Promise<PermissionSignals>> getPermissionSignals() override;
     void requestPermission(const std::function<void(PermissionStatus /* status */)>& success, const std::optional<std::function<void(const LocationError& /* error */)>>& error) override;
     std::shared_ptr<Promise<bool>> hasServicesEnabled() override;
     std::shared_ptr<Promise<LocationProviderStatus>> getProviderStatus() override;

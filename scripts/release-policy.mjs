@@ -6,7 +6,8 @@ export const isStableVersion = (version) => stableVersionPattern.test(version);
 
 export const resolvePublishTag = (release) => {
   if (
-    release.name === protectedPackageName &&
+    (release.name === protectedPackageName ||
+      release.name === "@react-native-nitro-geolocation/background") &&
     release.tag === "latest" &&
     !isStableVersion(release.version)
   ) {

@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "react-native-nitro-geolocation@*"
+      - "@react-native-nitro-geolocation/background@*"
   workflow_call:
     inputs:
       tag:
@@ -19,6 +20,9 @@ on:
 
 permissions:
   contents: write
+
+env:
+  NITRO_RELEASE_VARIANT: ${{ startsWith(inputs.tag || github.ref_name, '@react-native-nitro-geolocation/background@') && 'background' || 'core' }}
 
 jobs:
   android:
@@ -60,7 +64,7 @@ jobs:
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-prebuilt
+          name: ${{ env.NITRO_RELEASE_VARIANT }}-android-prebuilt
           path: |
             build/prebuilt/*-android.aar
             build/prebuilt/*-android.aar.sha256
@@ -110,7 +114,9 @@ jobs:
       - name: Verify the example consumes the packaged XCFramework
         working-directory: examples/v0.81.1
         env:
-          NITRO_GEOLOCATION_USE_PREBUILT: "1"
+          NITRO_GEOLOCATION_USE_PREBUILT: ${{ env.NITRO_RELEASE_VARIANT == 'core' && '1' || '0' }}
+          NITRO_GEOLOCATION_BACKGROUND_USE_PREBUILT: ${{ env.NITRO_RELEASE_VARIANT == 'background' && '1' || '0' }}
+          NITRO_GEOLOCATION_BACKGROUND_PREBUILT_URL_BASE: file://${{ github.workspace }}/build/prebuilt
           NITRO_GEOLOCATION_PREBUILT_URL_BASE: file://${{ github.workspace }}/build/prebuilt
         run: |
           bundle exec pod install --project-directory=ios
@@ -128,7 +134,7 @@ jobs:
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-prebuilt
+          name: ${{ env.NITRO_RELEASE_VARIANT }}-ios-prebuilt
           path: |
             build/prebuilt/*-ios.xcframework.zip
             build/prebuilt/*-ios.xcframework.zip.sha256
@@ -151,6 +157,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: build/prebuilt
+          pattern: ${{ env.NITRO_RELEASE_VARIANT }}-*-prebuilt
           merge-multiple: true
 
       - name: Create release if missing

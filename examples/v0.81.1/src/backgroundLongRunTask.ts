@@ -1,10 +1,10 @@
-import { Platform } from "react-native";
 import {
   type BackgroundEvent,
   markStoredBackgroundEventsDelivered,
   markStoredBackgroundLocationsDelivered,
   registerBackgroundTask
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import { Platform } from "react-native";
 
 if (Platform.OS === "android") {
   registerBackgroundTask(async (event: BackgroundEvent) => {

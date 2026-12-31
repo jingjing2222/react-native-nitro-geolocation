@@ -26,20 +26,24 @@ try {
       path.join(fixture, "scripts", file)
     );
   }
-  const packagePath = "packages/react-native-nitro-geolocation";
-  await mkdir(path.join(fixture, packagePath), { recursive: true });
-  const manifest = JSON.parse(
-    await readFile(path.join(root, packagePath, "package.json"), "utf8")
-  );
-  manifest.version = "2.0.0";
-  await writeFile(
-    path.join(fixture, packagePath, "package.json"),
-    JSON.stringify(manifest)
-  );
-  await cp(
-    path.join(root, packagePath, "README.md"),
-    path.join(fixture, packagePath, "README.md")
-  );
+  for (const [directory, version] of [
+    ["react-native-nitro-geolocation", "3.0.0"],
+    ["background", "1.0.0"]
+  ]) {
+    const packagePath = path.join("packages", directory);
+    await mkdir(path.join(fixture, packagePath), { recursive: true });
+    const manifest = JSON.parse(
+      await readFile(path.join(root, packagePath, "package.json"), "utf8")
+    );
+    await writeFile(
+      path.join(fixture, packagePath, "package.json"),
+      JSON.stringify({ ...manifest, version })
+    );
+    await cp(
+      path.join(root, packagePath, "README.md"),
+      path.join(fixture, packagePath, "README.md")
+    );
+  }
   await cp(path.join(root, "README.md"), path.join(fixture, "README.md"));
   await mkdir(path.join(fixture, "examples/v0.81.1/ios"), { recursive: true });
   await cp(
@@ -81,10 +85,10 @@ try {
     path.join(fixture, "docs/doc_build/_redirects"),
     "utf8"
   );
-  if (!redirects.includes("/v2/* /:splat 301"))
-    throw new Error("RC documentation redirects are missing");
+  if (!redirects.includes("/v3/* /:splat 301"))
+    throw new Error("Versioned 3.x redirects are missing");
   console.log(
-    "Stable 2.0 documentation transition passed in an isolated copy."
+    "Stable 3.x documentation transition passed in an isolated copy."
   );
 } finally {
   await rm(fixture, { recursive: true, force: true });

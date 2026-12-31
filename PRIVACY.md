@@ -30,9 +30,12 @@ before shipping.
 - Native prebuilt binaries may be downloaded from this project's GitHub
   Releases during the native build. This build-time request contains no app
   user's location data and can be disabled with
-  `NITRO_GEOLOCATION_USE_PREBUILT=0`.
+  `NITRO_GEOLOCATION_USE_PREBUILT=0` or, for background,
+  `NITRO_GEOLOCATION_BACKGROUND_USE_PREBUILT=0`.
 
-The iOS SDK ships its own privacy manifest declaring its app-private
+The foreground package ships an iOS privacy manifest with empty access and
+collection arrays. The independent `@react-native-nitro-geolocation/background`
+package declares its app-private
 `UserDefaults` access and the opt-in sync feature's linked precise-location
 collection for app functionality, with tracking disabled. Consumer apps still
 need to audit the final Xcode privacy report and maintain declarations for their

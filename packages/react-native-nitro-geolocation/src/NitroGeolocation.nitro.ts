@@ -42,15 +42,6 @@ export type LocationProvider = "playServices" | "android_platform" | "auto";
  */
 export interface GeolocationConfiguration {
   /**
-   * @deprecated This option is accepted for backward compatibility only.
-   * `setConfiguration()` does not request permission. Call
-   * `requestPermission()` explicitly when your app is ready to show the native
-   * permission prompt.
-   * @default false
-   */
-  autoRequestPermission?: boolean;
-
-  /**
    * iOS: Authorization level
    * - 'always': Request "Always" permission (background + foreground)
    * - 'whenInUse': Request "When In Use" permission (foreground only)
@@ -71,6 +62,14 @@ export interface GeolocationConfiguration {
    * - 'auto': Prefer Google Play Services (fused location), then platform fallback
    */
   locationProvider?: LocationProvider;
+}
+
+/** Read-only signals independent of the tracking runtime. */
+export interface PermissionSignals {
+  foreground: PermissionStatus;
+  backgroundGranted: boolean;
+  accuracyAuthorization: AccuracyAuthorization;
+  canAskAgain?: boolean;
 }
 
 /**
@@ -100,6 +99,8 @@ export interface NitroGeolocation
    * @returns Promise resolving to current permission status
    */
   checkPermission(): Promise<PermissionStatus>;
+
+  getPermissionSignals(): Promise<PermissionSignals>;
 
   /**
    * Request location permission from the user.

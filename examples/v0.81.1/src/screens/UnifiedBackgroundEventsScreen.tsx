@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
-import { getProviderStatus } from "react-native-nitro-geolocation";
-import type { LocationProviderStatus } from "react-native-nitro-geolocation";
 import {
   type BackgroundSubscription,
   onBackgroundEvent
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import React, { useEffect, useRef, useState } from "react";
+import { getProviderStatus } from "react-native-nitro-geolocation";
+import type { LocationProviderStatus } from "react-native-nitro-geolocation";
 import {
   KeyValueBlock,
   ScenarioButton,

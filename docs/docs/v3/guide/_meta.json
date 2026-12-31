@@ -1,0 +1,77 @@
+[
+  {
+    "type": "section-header",
+    "label": "Get started"
+  },
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Choose your path"
+  },
+  {
+    "type": "file",
+    "name": "quick-start",
+    "label": "Install and get a location"
+  },
+  "expo-development-build",
+  "install-doctor",
+  "swift-package-manager",
+  {
+    "type": "section-header",
+    "label": "Migrate"
+  },
+  {
+    "type": "file",
+    "name": "upgrade-from-v2",
+    "label": "Upgrade from 2.x",
+    "tag": "3.0"
+  },
+  {
+    "type": "file",
+    "name": "upgrade-from-v1",
+    "label": "Upgrade from 1.x",
+    "tag": "2.0"
+  },
+  {
+    "type": "file",
+    "name": "migration-assistance",
+    "label": "Migration overview"
+  },
+  "community-migration",
+  "service-migration",
+  "v2-error-migration",
+  "v2-unified-background-events",
+  {
+    "type": "section-header",
+    "label": "Foreground location"
+  },
+  {
+    "type": "file",
+    "name": "api",
+    "label": "API reference"
+  },
+  {
+    "type": "file",
+    "name": "compat-api",
+    "label": "Compatibility API"
+  },
+  "watch-observability",
+  "gps-offline-recipe",
+  {
+    "type": "section-header",
+    "label": "Ship and support"
+  },
+  "release-readiness",
+  "troubleshooting",
+  "privacy-compliance",
+  {
+    "type": "section-header",
+    "label": "Tools and project"
+  },
+  "devtools",
+  "consumer-e2e-contract-kit",
+  "why-nitro-module",
+  "benchmark",
+  "agent-context-map",
+  "react-native-directory"
+]

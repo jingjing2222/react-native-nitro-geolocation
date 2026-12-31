@@ -1,0 +1,77 @@
+---
+title: Upgrade from 2.x
+description: Choose the native packages your app needs, migrate permissions and storage, and verify the rebuilt app.
+---
+
+# Upgrade from 2.x
+
+Version 3 separates foreground location and background tracking into independent
+native packages. Choose based on what the app does. Each package works with
+React Native and Nitro Modules on its own. Neither installs the other.
+
+| App features | Install alongside `react-native-nitro-modules` |
+| --- | --- |
+| Current position, foreground watches, heading, geocoding or `/compat` | `react-native-nitro-geolocation@3.0.0` |
+| Native tracking, geofences, persistence, activity events, Headless JS or HTTP sync | `@react-native-nitro-geolocation/background@1.0.0` |
+| Features from both rows | Both packages |
+
+## Change the native dependencies together
+
+Replace or remove the 2.x dependency in the same change that adds the new
+background package. A transitive copy of 2.x can also register the old native
+object. Check the lockfile, run the [install doctor](./install-doctor.md) and
+resolve that copy before rebuilding. A JavaScript-only update cannot perform
+this migration.
+
+For a combined app, install both and rerun CocoaPods if applicable.
+
+```bash
+yarn add react-native-nitro-modules react-native-nitro-geolocation@3.0.0 @react-native-nitro-geolocation/background@1.0.0
+cd ios && bundle exec pod install
+```
+
+Keep foreground and `/compat` imports. Move every background import, including
+type-only imports, mocks, native task registration and lazy imports.
+
+```diff
+- import { onBackgroundEvent } from 'react-native-nitro-geolocation/background';
++ import { onBackgroundEvent } from '@react-native-nitro-geolocation/background';
+```
+
+For Expo development builds, remove `enableBackgroundLocation` from the
+foreground config plugin. Add the [background plugin](./expo-development-build.md)
+only in apps that use it. Review existing native files when removing tracking.
+Keep usage descriptions and permissions required by the app's other libraries.
+
+## Update the API calls
+
+| 2.x code | Replacement |
+| --- | --- |
+| `autoRequestPermission` | Call `requestPermission()` explicitly after the user opts in. |
+| `requestLocationSettingsDetailed(options)` | Use `requestLocationSettings(options)` and inspect `outcome`. |
+| `status.backgroundModeEnabled` | Read `iosBackgroundModeEnabled` for the iOS app setting and `authorizationStatus` for the grant. |
+| `needsSettingsRedirect` or `canRequestBackgroundInline` | Use [`nextAction`](../background/permissions.md). Explain settings access and call `openAppLocationSettings()` from a user action. |
+| Background `ios.useSignificantChanges` | Set `trackingMode: "significantChanges"`. Configure activity detection separately when needed. |
+| Activity detection interval | Set the interval on Android. iOS schedules its own motion updates. |
+| A battery optimization request in tracking options | Check Android power status and direct the user to the appropriate settings when necessary. |
+
+Configuration and start failures reject their promises. Handle both with
+`try/catch` or `.catch()`. Stored events and locations default to oldest first.
+Use `order: "desc"` for the newest records and a positive `limit` for a bounded
+read. A zero limit returns an empty array. Native sync drains oldest first.
+
+## Verify the upgrade on a device
+
+1. Install the new native build over a 2.x build with unsent records. Check
+   recovery before clearing any data. Preserve stable event IDs when retrying.
+2. Test a denied permission, return from Settings and recheck the grant.
+   Exercise multiple watches and remove each with its own API.
+3. For foreground-only apps inspect the merged Android manifest and the
+   linked iOS product. Remove obsolete app-owned service declarations, motion
+   usage text and background capabilities only if nothing else relies on them.
+4. For background apps verify notification actions, start/stop, geofences,
+   task registration and [storage recovery](../background/storage.md).
+   Keep a matching 2.x native build and JavaScript bundle available for rollback.
+
+NitroUI apps use their host package's existing `/background` path. The package
+split described here applies to React Native.

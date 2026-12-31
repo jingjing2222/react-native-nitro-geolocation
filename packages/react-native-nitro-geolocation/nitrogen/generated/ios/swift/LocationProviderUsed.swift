@@ -17,10 +17,10 @@ public extension LocationProviderUsed {
    */
   init?(fromString string: String) {
     switch string {
-      case "passive":
-        self = .passive
       case "unknown":
         self = .unknown
+      case "passive":
+        self = .passive
       case "fused":
         self = .fused
       case "gps":
@@ -39,10 +39,10 @@ public extension LocationProviderUsed {
    */
   var stringValue: String {
     switch self {
-      case .passive:
-        return "passive"
       case .unknown:
         return "unknown"
+      case .passive:
+        return "passive"
       case .fused:
         return "fused"
       case .gps:

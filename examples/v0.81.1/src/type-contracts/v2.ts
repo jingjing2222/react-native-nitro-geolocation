@@ -10,7 +10,6 @@ import type {
 import {
   getLocationReadiness,
   requestLocationSettings,
-  requestLocationSettingsDetailed,
   selectProvider
 } from "react-native-nitro-geolocation";
 import type { GeolocationOptions as CompatGeolocationOptions } from "react-native-nitro-geolocation/compat";
@@ -27,8 +26,6 @@ const settings: LocationSettingsOptions = {
 
 const settingsResultPromise: Promise<LocationSettingsResult> =
   requestLocationSettings();
-const detailedSettingsResultPromise: Promise<LocationSettingsResult> =
-  requestLocationSettingsDetailed();
 const settingsOutcome: LocationSettingsOutcome = "activityMissing";
 
 const compatRequest: CompatGeolocationOptions = {
@@ -57,7 +54,6 @@ void [
   request,
   settings,
   settingsResultPromise,
-  detailedSettingsResultPromise,
   settingsOutcome,
   compatRequest,
   mergedRequest,

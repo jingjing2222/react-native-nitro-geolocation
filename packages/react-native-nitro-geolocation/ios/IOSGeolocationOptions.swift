@@ -20,7 +20,7 @@ struct ParsedOptions {
     ) -> ParsedOptions {
         let timeout = options?.timeout ?? DEFAULT_TIMEOUT
         let maximumAge = options?.maximumAge ?? defaultMaximumAge
-        let accuracy = resolveAccuracy(preset: options?.accuracy?.ios)
+        let accuracy = resolveIOSLocationAccuracy(preset: options?.accuracy?.ios)
         let distanceFilter = options?.distanceFilter ?? kCLDistanceFilterNone
         let useSignificantChanges = options?.useSignificantChanges ?? false
 
@@ -47,29 +47,6 @@ struct ParsedOptions {
             distanceFilter: options.distanceFilter ?? 0
         ) else { return nil }
         return createLocationError(code: INTERNAL_ERROR, message: message)
-    }
-
-    static func resolveAccuracy(preset: IOSAccuracyPreset?) -> CLLocationAccuracy {
-        guard let preset else {
-            return kCLLocationAccuracyHundredMeters
-        }
-
-        switch preset {
-        case .bestfornavigation:
-            return kCLLocationAccuracyBestForNavigation
-        case .best:
-            return kCLLocationAccuracyBest
-        case .nearesttenmeters:
-            return kCLLocationAccuracyNearestTenMeters
-        case .hundredmeters:
-            return kCLLocationAccuracyHundredMeters
-        case .kilometer:
-            return kCLLocationAccuracyKilometer
-        case .threekilometers:
-            return kCLLocationAccuracyThreeKilometers
-        case .reduced:
-            return kCLLocationAccuracyReduced
-        }
     }
 
     private static func resolveActivityType(_ activityType: IOSActivityType?) -> CLActivityType? {

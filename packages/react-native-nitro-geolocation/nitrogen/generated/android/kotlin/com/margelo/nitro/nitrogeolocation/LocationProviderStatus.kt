@@ -26,7 +26,7 @@ data class LocationProviderStatus(
   val locationServicesEnabled: Boolean,
   @DoNotStrip
   @Keep
-  val backgroundModeEnabled: Boolean,
+  val iosBackgroundModeEnabled: Boolean?,
   @DoNotStrip
   @Keep
   val gpsAvailable: Boolean?,
@@ -50,7 +50,7 @@ data class LocationProviderStatus(
     if (other !is LocationProviderStatus) return false
     return Objects.deepEquals(this.authorizationStatus, other.authorizationStatus)
       && Objects.deepEquals(this.locationServicesEnabled, other.locationServicesEnabled)
-      && Objects.deepEquals(this.backgroundModeEnabled, other.backgroundModeEnabled)
+      && Objects.deepEquals(this.iosBackgroundModeEnabled, other.iosBackgroundModeEnabled)
       && Objects.deepEquals(this.gpsAvailable, other.gpsAvailable)
       && Objects.deepEquals(this.networkAvailable, other.networkAvailable)
       && Objects.deepEquals(this.passiveAvailable, other.passiveAvailable)
@@ -62,7 +62,7 @@ data class LocationProviderStatus(
     return arrayOf<Any?>(
       authorizationStatus,
       locationServicesEnabled,
-      backgroundModeEnabled,
+      iosBackgroundModeEnabled,
       gpsAvailable,
       networkAvailable,
       passiveAvailable,
@@ -79,8 +79,8 @@ data class LocationProviderStatus(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(authorizationStatus: LocationAuthorizationStatus?, locationServicesEnabled: Boolean, backgroundModeEnabled: Boolean, gpsAvailable: Boolean?, networkAvailable: Boolean?, passiveAvailable: Boolean?, googlePlayServicesAvailable: Boolean?, googleLocationAccuracyEnabled: Boolean?): LocationProviderStatus {
-      return LocationProviderStatus(authorizationStatus, locationServicesEnabled, backgroundModeEnabled, gpsAvailable, networkAvailable, passiveAvailable, googlePlayServicesAvailable, googleLocationAccuracyEnabled)
+    private fun fromCpp(authorizationStatus: LocationAuthorizationStatus?, locationServicesEnabled: Boolean, iosBackgroundModeEnabled: Boolean?, gpsAvailable: Boolean?, networkAvailable: Boolean?, passiveAvailable: Boolean?, googlePlayServicesAvailable: Boolean?, googleLocationAccuracyEnabled: Boolean?): LocationProviderStatus {
+      return LocationProviderStatus(authorizationStatus, locationServicesEnabled, iosBackgroundModeEnabled, gpsAvailable, networkAvailable, passiveAvailable, googlePlayServicesAvailable, googleLocationAccuracyEnabled)
     }
   }
 }
