@@ -15,5 +15,8 @@ appId: nitrogeolocation.example
     timeout: 10000
 - assertVisible: "Listener: listening"
 - assertVisible: "Services: enabled"
-- assertVisible: "Background: disabled"
 - assertVisible: "Authorization: whenInUse"
+- assertVisible:
+    id: "provider-status-watcher-gps"
+- assertNotVisible:
+    id: "provider-status-watcher-background"

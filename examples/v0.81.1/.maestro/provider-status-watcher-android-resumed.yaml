@@ -7,11 +7,12 @@ appId: nitrogeolocation.example
 - openLink:
     link: nitrogeolocation://app/provider-status-watcher
 - extendedWaitUntil:
-    visible: "Background: enabled"
+    visible: "Authorization: always"
     timeout: 10000
 - extendedWaitUntil:
     visible: "Events: 2"
     timeout: 10000
 - assertVisible: "Listener: listening"
 - assertVisible: "Services: enabled"
-- assertVisible: "Authorization: always"
+- assertNotVisible:
+    id: "provider-status-watcher-background"

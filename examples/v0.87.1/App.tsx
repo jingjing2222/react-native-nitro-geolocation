@@ -13,7 +13,7 @@ import {
   StyleSheet,
   Text
 } from "react-native";
-import { checkPermission } from "react-native-nitro-geolocation";
+import { checkPermission } from "./permission";
 
 function App() {
   const [permission, setPermission] = useState("not checked");

@@ -16,8 +16,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class AccuracyAuthorization(@DoNotStrip @Keep val value: Int) {
-  REDUCED(0),
-  FULL(1),
+  FULL(0),
+  REDUCED(1),
   UNKNOWN(2);
 
   companion object

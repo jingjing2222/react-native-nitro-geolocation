@@ -20,6 +20,10 @@ namespace margelo::nitro::nitrogeolocation { enum class AuthorizationLevel; }
 namespace margelo::nitro::nitrogeolocation { enum class LocationProvider; }
 // Forward declaration of `PermissionStatus` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { enum class PermissionStatus; }
+// Forward declaration of `PermissionSignals` to properly resolve imports.
+namespace margelo::nitro::nitrogeolocation { struct PermissionSignals; }
+// Forward declaration of `AccuracyAuthorization` to properly resolve imports.
+namespace margelo::nitro::nitrogeolocation { enum class AccuracyAuthorization; }
 // Forward declaration of `LocationError` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { struct LocationError; }
 // Forward declaration of `LocationErrorCode` to properly resolve imports.
@@ -42,8 +46,6 @@ namespace margelo::nitro::nitrogeolocation { struct LocationAccuracyOptions; }
 namespace margelo::nitro::nitrogeolocation { enum class AndroidAccuracyPreset; }
 // Forward declaration of `IOSAccuracyPreset` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { enum class IOSAccuracyPreset; }
-// Forward declaration of `AccuracyAuthorization` to properly resolve imports.
-namespace margelo::nitro::nitrogeolocation { enum class AccuracyAuthorization; }
 // Forward declaration of `GeolocationResponse` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { struct GeolocationResponse; }
 // Forward declaration of `GeolocationCoordinates` to properly resolve imports.
@@ -72,11 +74,13 @@ namespace margelo::nitro::nitrogeolocation { struct ActiveWatch; }
 namespace margelo::nitro::nitrogeolocation { enum class ActiveWatchKind; }
 
 #include "GeolocationConfiguration.hpp"
-#include <optional>
 #include "AuthorizationLevel.hpp"
+#include <optional>
 #include "LocationProvider.hpp"
 #include "PermissionStatus.hpp"
 #include <NitroModules/Promise.hpp>
+#include "PermissionSignals.hpp"
+#include "AccuracyAuthorization.hpp"
 #include <functional>
 #include "LocationError.hpp"
 #include "LocationErrorCode.hpp"
@@ -90,7 +94,6 @@ namespace margelo::nitro::nitrogeolocation { enum class ActiveWatchKind; }
 #include "LocationAccuracyOptions.hpp"
 #include "AndroidAccuracyPreset.hpp"
 #include "IOSAccuracyPreset.hpp"
-#include "AccuracyAuthorization.hpp"
 #include "GeolocationResponse.hpp"
 #include "GeolocationCoordinates.hpp"
 #include <NitroModules/Null.hpp>
@@ -154,7 +157,7 @@ namespace margelo::nitro::nitrogeolocation {
 
   public:
     // Properties
-
+    
 
   public:
     // Methods
@@ -166,6 +169,14 @@ namespace margelo::nitro::nitrogeolocation {
     }
     inline std::shared_ptr<Promise<PermissionStatus>> checkPermission() override {
       auto __result = _swiftPart.checkPermission();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<PermissionSignals>> getPermissionSignals() override {
+      auto __result = _swiftPart.getPermissionSignals();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

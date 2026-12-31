@@ -8,22 +8,20 @@ A native iOS/Android geolocation module for React Native 0.75+ apps using the
 New Architecture and Nitro Modules. Start by replacing
 [`@react-native-community/geolocation`](https://github.com/michalchudziak/react-native-geolocation)
 with `/compat`, then move to the typed API when you are ready.
-The current release line adds foreground web support through both the package
-import and `/compat`, plus a native Background Location API for tracking, geofencing,
-storage recovery, Headless JS, and HTTP sync.
+Version 3 ships foreground location and `/compat` with web support. Native
+tracking, geofencing, recovery, Headless JS and HTTP sync live in
+[`@react-native-nitro-geolocation/background`](https://www.npmjs.com/package/@react-native-nitro-geolocation/background).
+Use either package alone or install both. Remove any 2.x copy and rebuild when
+[migrating from 2.x](https://react-native-nitro-geolocation.pages.dev/v3/guide/upgrade-from-v2).
 
-In 2.0, Android foreground notifications accept custom `actions: [{ id, title }]`.
-Handle taps with `onBackgroundEvent()` or your Headless JS task using the
-`notificationAction` event and its `notificationAction.actionId` payload.
-
-In 2.0, `watchProviderStatus(callback)` also reports native authorization changes
+`watchProviderStatus(callback)` reports native authorization changes
 through `status.authorizationStatus` (`always`, `whenInUse`, `denied`,
 `restricted`, or `undetermined`). Clean up with `unwatch(token)`.
 
 - 🎯 **Simple functional API** — Direct function calls, no complex abstractions
 - ⚡ **JSI-powered performance** — Direct native calls without Bridge overhead
 - 🔁 **Compat API** — Drop-in compatible with the core native community API
-- 🧹 **Automatic cleanup** — No manual subscription management
+- 🧹 **Hook cleanup** — `useWatchPosition` removes its own subscription on unmount
 - 📱 **Consistent behavior** across iOS and Android
 - 🛠️ **DevTools Plugin** — Mock locations with interactive map (Rozenite)
 
@@ -38,7 +36,7 @@ For NitroUI apps, use the separate [NitroUI package](./hosts/nitro-ui/README.md)
 ## 📘 Documentation
 
 Full documentation available at:
-👉 [https://react-native-nitro-geolocation.pages.dev](https://react-native-nitro-geolocation.pages.dev)
+👉 [https://react-native-nitro-geolocation.pages.dev](https://react-native-nitro-geolocation.pages.dev/v3/)
 
 ---
 
@@ -52,7 +50,7 @@ Full documentation available at:
 | Expo development build or custom native build | Supported with native setup |
 | Expo managed app without native rebuild | Use `expo-location` |
 | Web support required | Use the package import or `/compat` callback API |
-| Full background tracking / geofencing | Use `react-native-nitro-geolocation/background` |
+| Full background tracking / geofencing | Use `@react-native-nitro-geolocation/background` |
 
 Web support is available for the package import and the `/compat`
 subpath. Browser builds resolve both entries to implementations backed by
@@ -63,8 +61,7 @@ location remains native-only.
 
 ## 🧭 Introduction
 
-React Native Nitro Geolocation provides **three public API surfaces** to fit
-your needs:
+Choose from three APIs across the two packages.
 
 ### 1. API (Recommended)
 
@@ -100,7 +97,7 @@ metadata never causes the library to reject a stale or low-accuracy position;
 applications can apply their own policy. The `/compat` response shape is
 unchanged.
 
-See the [API guide](https://react-native-nitro-geolocation.pages.dev/guide/api)
+See the [API guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/api)
 for watches, geocoding, heading, cached reads, Android settings, and iOS
 accuracy authorization.
 
@@ -126,20 +123,24 @@ The `/compat` subpath covers the core native community API, including
 `setRNConfiguration`, `requestAuthorization`, `getCurrentPosition`,
 `watchPosition`, `clearWatch`, and `stopObserving`. It also has a browser entry
 for callback-style foreground geolocation. See the
-[Compat API guide](https://react-native-nitro-geolocation.pages.dev/guide/compat-api)
+[Compat API guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/compat-api)
 for the full compatibility matrix and option notes.
 
 ### 3. Background API
 
 Native background tracking, geofencing, activity events, Android Headless JS,
 HTTP sync, stored event recovery, and silent-delivery diagnosis should use the
-explicit background subpath.
+standalone `@react-native-nitro-geolocation/background` package.
+
+```bash
+yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+```
 
 Background location is native-only. Browser builds expose unsupported stubs so
 web bundles can still import shared code safely. Start with the
-[Background Location guide](https://react-native-nitro-geolocation.pages.dev/background/overview)
+[Background Location guide](https://react-native-nitro-geolocation.pages.dev/v3/background/overview)
 for permissions, start/stop, geofencing, storage recovery, and native sync.
-Use `diagnoseBackgroundLocation()` from the same subpath to turn the raw
+Use `diagnoseBackgroundLocation()` from that package to turn the raw
 background status into actionable issues when delivery is silent.
 
 ---
@@ -150,10 +151,10 @@ background status into actionable issues when delivery is silent.
 
 ```bash
 # Install Nitro core and Geolocation module
-yarn add react-native-nitro-modules react-native-nitro-geolocation@2.1.1
+yarn add react-native-nitro-modules react-native-nitro-geolocation@3.0.0
 
 # or using npm
-npm install react-native-nitro-modules react-native-nitro-geolocation@2.1.1
+npm install react-native-nitro-modules react-native-nitro-geolocation@3.0.0
 ```
 
 Rebuild your native app:
@@ -166,7 +167,7 @@ Use `pod install` directly when your app does not check in a `Gemfile`.
 React Native 0.87.x can use the experimental precompiled Swift Package Manager
 path with Nitro Modules 0.37.1 and an app configuration helper. CocoaPods
 remains the recommended production path; follow the
-[Swift Package Manager guide](https://react-native-nitro-geolocation.pages.dev/guide/swift-package-manager)
+[Swift Package Manager guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/swift-package-manager)
 exactly before converting an RN 0.87 app.
 
 After configuring the native projects, inspect the installation without
@@ -183,11 +184,11 @@ generation to verify permissions and usage descriptions.
 Expo development builds can opt into native permission generation by listing
 `react-native-nitro-geolocation` in the app config `plugins` array. Installation
 alone does not mutate native files. See the
-[Expo development build guide](https://react-native-nitro-geolocation.pages.dev/guide/expo-development-build)
+[Expo development build guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/expo-development-build)
 for foreground and explicit background options.
 
 Before release, review the project's [privacy statement](./PRIVACY.md) and the
-[privacy and compliance guide](https://react-native-nitro-geolocation.pages.dev/guide/privacy-compliance)
+[privacy and compliance guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/privacy-compliance)
 for runtime data flows, permission disclosures, dependency inventory, SBOM, and
 scanner guidance.
 
@@ -225,16 +226,9 @@ Add permissions to **AndroidManifest.xml**:
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 ```
 
-Optional (for background):
-
-```xml
-<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-```
-
-Full background tracking uses a foreground service on Android. Add the full
-permission set from the Android background setup guide when using
-`react-native-nitro-geolocation/background`, including Android 13+
-`POST_NOTIFICATIONS` for the tracking notification.
+The foreground package adds no Android services or receivers. See the
+[Android background setup guide](https://react-native-nitro-geolocation.pages.dev/v3/background/setup-android)
+if your app uses background tracking.
 
 ---
 
@@ -265,7 +259,7 @@ function App() {
 ```
 
 The plugin requires Rozenite 2.2 or newer in your app. See the
-[DevTools Plugin guide](https://react-native-nitro-geolocation.pages.dev/guide/devtools)
+[DevTools Plugin guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/devtools)
 for setup, presets, troubleshooting, and the demo.
 
 ---
@@ -274,29 +268,29 @@ for setup, presets, troubleshooting, and the demo.
 
 Use the docs site for the detailed flows:
 
-- [Quick Start](https://react-native-nitro-geolocation.pages.dev/guide/quick-start) - install, set native permissions, and read your first location.
-- [Swift Package Manager](https://react-native-nitro-geolocation.pages.dev/guide/swift-package-manager) - RN 0.87 compatibility and migration gate.
-- [API](https://react-native-nitro-geolocation.pages.dev/guide/api) - accuracy presets, watches, Android settings, cached reads, geocoding, heading, and iOS accuracy authorization.
-- [Compat API](https://react-native-nitro-geolocation.pages.dev/guide/compat-api) - callback compatibility and web behavior.
-- [Background Location](https://react-native-nitro-geolocation.pages.dev/background/overview) - native background tracking, geofencing, storage recovery, Headless JS, HTTP sync, and delivery diagnosis.
-- [Migration Assistance](https://react-native-nitro-geolocation.pages.dev/guide/migration-assistance) - choose the community or service migration path.
-- [Expo Development Builds](https://react-native-nitro-geolocation.pages.dev/guide/expo-development-build) - use the package in Expo custom native builds.
-- [DevTools Plugin](https://react-native-nitro-geolocation.pages.dev/guide/devtools) - mock locations during development.
+- [Quick Start](https://react-native-nitro-geolocation.pages.dev/v3/guide/quick-start) - install, set native permissions, and read your first location.
+- [Swift Package Manager](https://react-native-nitro-geolocation.pages.dev/v3/guide/swift-package-manager) - RN 0.87 compatibility and migration gate.
+- [API](https://react-native-nitro-geolocation.pages.dev/v3/guide/api) - accuracy presets, watches, Android settings, cached reads, geocoding, heading, and iOS accuracy authorization.
+- [Compat API](https://react-native-nitro-geolocation.pages.dev/v3/guide/compat-api) - callback compatibility and web behavior.
+- [Background Location](https://react-native-nitro-geolocation.pages.dev/v3/background/overview) - native background tracking, geofencing, storage recovery, Headless JS, HTTP sync, and delivery diagnosis.
+- [Migration Assistance](https://react-native-nitro-geolocation.pages.dev/v3/guide/migration-assistance) - choose the community or service migration path.
+- [Expo Development Builds](https://react-native-nitro-geolocation.pages.dev/v3/guide/expo-development-build) - use the package in Expo custom native builds.
+- [DevTools Plugin](https://react-native-nitro-geolocation.pages.dev/v3/guide/devtools) - mock locations during development.
 
 ## 📖 Learn More
 
-- [Introduction](https://react-native-nitro-geolocation.pages.dev/guide/)
-- [Quick Start Guide](https://react-native-nitro-geolocation.pages.dev/guide/quick-start)
-- [Swift Package Manager Guide](https://react-native-nitro-geolocation.pages.dev/guide/swift-package-manager)
-- [API Reference](https://react-native-nitro-geolocation.pages.dev/guide/api)
-- [Compat API Reference](https://react-native-nitro-geolocation.pages.dev/guide/compat-api)
-- [Migration Skills](https://react-native-nitro-geolocation.pages.dev/guide/migration-assistance)
-- [Community Migration](https://react-native-nitro-geolocation.pages.dev/guide/community-migration)
-- [Service Migration](https://react-native-nitro-geolocation.pages.dev/guide/service-migration)
-- [Expo Development Build Guide](https://react-native-nitro-geolocation.pages.dev/guide/expo-development-build)
-- [DevTools Plugin Guide](https://react-native-nitro-geolocation.pages.dev/guide/devtools)
-- [Why Nitro Module?](https://react-native-nitro-geolocation.pages.dev/guide/why-nitro-module)
-- [Benchmark Results](https://react-native-nitro-geolocation.pages.dev/guide/benchmark)
+- [Introduction](https://react-native-nitro-geolocation.pages.dev/v3/guide/)
+- [Quick Start Guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/quick-start)
+- [Swift Package Manager Guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/swift-package-manager)
+- [API Reference](https://react-native-nitro-geolocation.pages.dev/v3/guide/api)
+- [Compat API Reference](https://react-native-nitro-geolocation.pages.dev/v3/guide/compat-api)
+- [Migration Skills](https://react-native-nitro-geolocation.pages.dev/v3/guide/migration-assistance)
+- [Community Migration](https://react-native-nitro-geolocation.pages.dev/v3/guide/community-migration)
+- [Service Migration](https://react-native-nitro-geolocation.pages.dev/v3/guide/service-migration)
+- [Expo Development Build Guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/expo-development-build)
+- [DevTools Plugin Guide](https://react-native-nitro-geolocation.pages.dev/v3/guide/devtools)
+- [Why Nitro Module?](https://react-native-nitro-geolocation.pages.dev/v3/guide/why-nitro-module)
+- [Benchmark Results](https://react-native-nitro-geolocation.pages.dev/v3/guide/benchmark)
 
 ---
 

@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { stopObserving } from "./stopObserving";
 
 const compatObject = vi.hoisted(() => ({
+  stopObserving: vi.fn(),
   getCurrentPosition: vi.fn(),
   watchPosition: vi.fn()
 }));
 
-vi.mock("../NitroGeolocationModule", () => ({
+vi.mock("../NitroGeolocationCompatModule", () => ({
   NitroGeolocationHybridCompatObject: compatObject
 }));
 
@@ -64,4 +66,9 @@ describe("compat metadata on an older native binary", () => {
       "timestamp"
     ]);
   });
+});
+
+it("stops the compat instance used for subscriptions", () => {
+  stopObserving();
+  expect(compatObject.stopObserving).toHaveBeenCalledTimes(1);
 });

@@ -16,6 +16,7 @@ namespace margelo::nitro::nitrogeolocation {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("setConfiguration", &HybridNitroGeolocationSpec::setConfiguration);
       prototype.registerHybridMethod("checkPermission", &HybridNitroGeolocationSpec::checkPermission);
+      prototype.registerHybridMethod("getPermissionSignals", &HybridNitroGeolocationSpec::getPermissionSignals);
       prototype.registerHybridMethod("requestPermission", &HybridNitroGeolocationSpec::requestPermission);
       prototype.registerHybridMethod("hasServicesEnabled", &HybridNitroGeolocationSpec::hasServicesEnabled);
       prototype.registerHybridMethod("getProviderStatus", &HybridNitroGeolocationSpec::getProviderStatus);

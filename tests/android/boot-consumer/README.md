@@ -1,6 +1,6 @@
 # Android boot regression E2E
 
-This APK consumes the actual `react-native-nitro-geolocation` Android project,
+This APK consumes the actual `@react-native-nitro-geolocation/background` Android project,
 including its merged manifest, receivers, services, and compiled native code.
 The fixture does not call the background API or initialize React Native. It
 isolates the native boot path from JavaScript, which is not involved in #221.

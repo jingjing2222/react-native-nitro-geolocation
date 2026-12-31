@@ -42,12 +42,12 @@ namespace margelo::nitro::nitrogeolocation {
     static jni::alias_ref<JAccuracyAuthorization> fromCpp(AccuracyAuthorization value) {
       static const auto clazz = javaClassStatic();
       switch (value) {
-        case AccuracyAuthorization::REDUCED:
-          static const auto fieldREDUCED = clazz->getStaticField<JAccuracyAuthorization>("REDUCED");
-          return clazz->getStaticFieldValue(fieldREDUCED);
         case AccuracyAuthorization::FULL:
           static const auto fieldFULL = clazz->getStaticField<JAccuracyAuthorization>("FULL");
           return clazz->getStaticFieldValue(fieldFULL);
+        case AccuracyAuthorization::REDUCED:
+          static const auto fieldREDUCED = clazz->getStaticField<JAccuracyAuthorization>("REDUCED");
+          return clazz->getStaticFieldValue(fieldREDUCED);
         case AccuracyAuthorization::UNKNOWN:
           static const auto fieldUNKNOWN = clazz->getStaticField<JAccuracyAuthorization>("UNKNOWN");
           return clazz->getStaticFieldValue(fieldUNKNOWN);

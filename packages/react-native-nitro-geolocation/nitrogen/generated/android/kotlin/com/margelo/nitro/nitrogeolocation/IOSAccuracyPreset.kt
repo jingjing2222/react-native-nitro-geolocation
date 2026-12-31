@@ -16,13 +16,13 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class IOSAccuracyPreset(@DoNotStrip @Keep val value: Int) {
-  BESTFORNAVIGATION(0),
-  BEST(1),
-  NEARESTTENMETERS(2),
-  HUNDREDMETERS(3),
-  KILOMETER(4),
-  THREEKILOMETERS(5),
-  REDUCED(6);
+  REDUCED(0),
+  BESTFORNAVIGATION(1),
+  BEST(2),
+  NEARESTTENMETERS(3),
+  HUNDREDMETERS(4),
+  KILOMETER(5),
+  THREEKILOMETERS(6);
 
   companion object
 }

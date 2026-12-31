@@ -1,4 +1,11 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  statSync
+} from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 const MINIMUM_REACT_NATIVE = { major: 0, minor: 75 };
@@ -373,16 +380,22 @@ function resolveInfoPlist(pbxproj, setting) {
   return path.resolve(path.dirname(path.dirname(pbxproj)), relative);
 }
 
-function nonEmptyUsageDescription(contents) {
+function nonEmptyUsageDescription(contents, key) {
   if (!contents) return false;
   const withoutComments = contents.replace(/<!--[\s\S]*?-->/g, "");
   const match = withoutComments.match(
-    /<key>\s*NSLocationWhenInUseUsageDescription\s*<\/key>\s*<string>([\s\S]*?)<\/string>/i
+    new RegExp(
+      `<key>\\s*${key}\\s*</key>\\s*<string>([\\s\\S]*?)</string>`,
+      "i"
+    )
   );
   return Boolean(match?.[1].trim());
 }
 
-function inspectApplicationPlists(ios) {
+function inspectApplicationPlists(
+  ios,
+  key = "NSLocationWhenInUseUsageDescription"
+) {
   const pbxprojects = findFiles(ios, "project.pbxproj", 0, 3);
   const results = [];
   for (const pbxproj of pbxprojects) {
@@ -394,9 +407,14 @@ function inspectApplicationPlists(ios) {
         )?.toUpperCase() === "YES";
       const generatedDescription = resolvedBuildSetting(
         configuration.settings,
-        "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription"
+        `INFOPLIST_KEY_${key}`
       );
-      if (generatesInfoPlist && generatedDescription?.trim()) {
+      if (
+        generatesInfoPlist &&
+        generatedDescription?.trim() &&
+        (key !== "UIBackgroundModes" ||
+          /\blocation\b/.test(generatedDescription))
+      ) {
         results.push(true);
         continue;
       }
@@ -407,9 +425,17 @@ function inspectApplicationPlists(ios) {
       const infoPlist = setting
         ? resolveInfoPlist(pbxproj, setting)
         : undefined;
-      results.push(
-        nonEmptyUsageDescription(infoPlist ? readText(infoPlist) : undefined)
-      );
+      const contents = infoPlist ? readText(infoPlist) : undefined;
+      if (key === "UIBackgroundModes") {
+        const modes = contents
+          ?.replace(/<!--[\s\S]*?-->/g, "")
+          .match(
+            /<key>\s*UIBackgroundModes\s*<\/key>\s*<array>([\s\S]*?)<\/array>/
+          );
+        results.push(/<string>\s*location\s*<\/string>/.test(modes?.[1] ?? ""));
+      } else {
+        results.push(nonEmptyUsageDescription(contents, key));
+      }
     }
   }
   return results;
@@ -451,7 +477,126 @@ function inspectIos(project, checks) {
   );
 }
 
-export function inspectProject(projectPath) {
+// Follow the app's dependency graph so a hoisted 2.x copy or a linked
+// workspace is visible without scanning unrelated apps in the monorepo.
+function hasBundledTracking(project) {
+  const visited = new Set();
+  const core = "react-native-nitro-geolocation";
+
+  // Preserve detection of nested and pnpm copies under the app itself,
+  // including packages missing a dependency declaration.
+  function nested(modules) {
+    if (!existsSync(modules)) return false;
+    const real = realpathSync(modules);
+    if (visited.has(real)) return false;
+    visited.add(real);
+    const direct = path.join(real, core);
+    if (existsSync(path.join(direct, "package.json")) && visit(direct))
+      return true;
+    return readdirSync(real, { withFileTypes: true }).some((entry) => {
+      if (!entry.isDirectory() || entry.name === ".bin") return false;
+      const directory = path.join(real, entry.name);
+      if (entry.name.startsWith("@") || entry.name === ".pnpm") {
+        return readdirSync(directory).some((name) =>
+          nested(path.join(directory, name, "node_modules"))
+        );
+      }
+      return nested(path.join(directory, "node_modules"));
+    });
+  }
+
+  function visit(directory, root = false) {
+    const real = realpathSync(directory);
+    if (visited.has(real)) return false;
+    visited.add(real);
+    const file = path.join(real, "package.json");
+    let manifest;
+    try {
+      manifest = JSON.parse(readText(file));
+    } catch {
+      return false;
+    }
+    if (
+      manifest?.name === core &&
+      (manifest.exports?.["./background"] ||
+        (/^2\./.test(manifest.version) && !manifest.exports))
+    )
+      return true;
+
+    // Resolve package directories even if their exports hide package.json.
+    const search = createRequire(file).resolve.paths(core);
+    const dependencies = {
+      ...manifest?.dependencies,
+      ...manifest?.optionalDependencies,
+      ...manifest?.peerDependencies,
+      ...(root && manifest?.devDependencies)
+    };
+    return Object.keys(dependencies).some((name) => {
+      const modules = search.find((base) =>
+        existsSync(path.join(base, name, "package.json"))
+      );
+      return modules && visit(path.join(modules, name));
+    });
+  }
+
+  return visit(project, true) || nested(path.join(project, "node_modules"));
+}
+
+function inspectTracking(project, checks) {
+  if (hasBundledTracking(project)) {
+    checks.push(
+      check(
+        "background-duplicate-registration",
+        "error",
+        "Another installed package registers NitroBackgroundLocation.",
+        "Remove v2, including transitive copies, or upgrade it to v3 and rebuild."
+      )
+    );
+  }
+  const android = path.join(project, "android");
+  if (existsSync(android)) {
+    const manifest =
+      readText(path.join(android, "app/src/main/AndroidManifest.xml")) ?? "";
+    if (
+      !activeAndroidPermission(
+        manifest,
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      )
+    ) {
+      checks.push(
+        check(
+          "android-background-permission",
+          "error",
+          "The app does not declare ACCESS_BACKGROUND_LOCATION.",
+          "Add the background location permission to the app manifest."
+        )
+      );
+    }
+  }
+  const ios = path.join(project, "ios");
+  if (!existsSync(ios)) return;
+  for (const key of [
+    "NSLocationAlwaysAndWhenInUseUsageDescription",
+    "NSMotionUsageDescription",
+    "UIBackgroundModes"
+  ]) {
+    const results = inspectApplicationPlists(ios, key);
+    if (!results.length || !results.every(Boolean)) {
+      checks.push(
+        check(
+          `ios-${key}`,
+          "error",
+          `Check ${key} in the app target.`,
+          key === "UIBackgroundModes"
+            ? "Enable the location background mode."
+            : "Add a usage description for every configuration."
+        )
+      );
+    }
+  }
+}
+
+export function inspectProject(projectPath, { tracking = false } = {}) {
   const project = path.resolve(projectPath);
   const checks = [];
   const packageJsonPath = path.join(project, "package.json");
@@ -519,12 +664,13 @@ export function inspectProject(projectPath) {
           "nitro-modules-dependency",
           "error",
           "react-native-nitro-modules is not declared.",
-          "Install react-native-nitro-modules alongside react-native-nitro-geolocation."
+          "Install react-native-nitro-modules in your app."
         )
   );
 
   inspectAndroid(project, checks, parseReactNativeVersion(reactNative));
   inspectIos(project, checks);
+  if (tracking) inspectTracking(project, checks);
   return createReport(project, checks);
 }
 

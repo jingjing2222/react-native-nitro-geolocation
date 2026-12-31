@@ -1,0 +1,122 @@
+{
+  "name": "@react-native-nitro-geolocation/background",
+  "version": "0.0.0",
+  "description": "Independent background location tracking, geofencing and native delivery for React Native",
+  "main": "src/index",
+  "source": "src/index",
+  "browser": "src/index.web.ts",
+  "react-native": "src/index.ts",
+  "bin": {
+    "nitro-background-location": "scripts/doctor.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "browser": "./src/index.web.ts",
+      "react-native": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./spm": {
+      "require": "./spm/config.cjs",
+      "default": "./spm/config.cjs"
+    }
+  },
+  "codegenConfig": {
+    "name": "NitroGeolocationBackgroundSpec",
+    "type": "modules",
+    "jsSrcsDir": "src"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "codegen": "nitrogen"
+  },
+  "author": "jingjing2222",
+  "license": "MIT",
+  "keywords": [
+    "react-native",
+    "nitro-modules",
+    "background-location",
+    "geofencing",
+    "activity-recognition",
+    "gps",
+    "ios",
+    "android"
+  ],
+  "homepage": "https://react-native-nitro-geolocation.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jingjing2222/react-native-nitro-geolocation.git",
+    "directory": "packages/background"
+  },
+  "files": [
+    "src",
+    "app.plugin.js",
+    "plugin/**/*.js",
+    "nitrogen",
+    "scripts/*.rb",
+    "scripts/*.mjs",
+    "android/build.gradle",
+    "android/prebuilt_checksum.gradle",
+    "android/gradle.properties",
+    "android/CMakeLists.txt",
+    "android/src/**/*",
+    "prebuilds/**",
+    "spm/**/*.cjs",
+    "spm/Sources/**/*.swift",
+    "ios/**/*.h",
+    "ios/**/*.m",
+    "ios/**/*.mm",
+    "ios/**/*.cpp",
+    "ios/**/*.swift",
+    "ios/PrivacyInfo.xcprivacy",
+    "spm/runtime/Package.swift",
+    "Package.swift",
+    "react-native.config.js",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.spec.ts",
+    "!src/**/*.spec.tsx",
+    "*.podspec",
+    "README.md",
+    "!android/src/test/**",
+    "!android/src/androidTest/**"
+  ],
+  "devDependencies": {
+    "@granite-js/vitest": "1.0.23",
+    "@react-native/babel-preset": "0.81.1",
+    "@tsconfig/react-native": "^3.0.7",
+    "@types/react": "^19.1.0",
+    "expo": "^57.0.0",
+    "nitrogen": "0.35.10",
+    "react": "19.1.0",
+    "react-native": "0.81.1",
+    "react-native-nitro-modules": "0.35.10",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  },
+  "peerDependencies": {
+    "expo": ">=51.0.0",
+    "react": ">=18.0.0",
+    "react-native": ">=0.75.0",
+    "react-native-nitro-modules": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
+  },
+  "nitroGeolocation": {
+    "spmNitroVersion": "0.37.1"
+  },
+  "sideEffects": false,
+  "create-react-native-library": {
+    "languages": "kotlin-swift",
+    "type": "nitro-module",
+    "version": "0.54.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -14,6 +14,8 @@ const {
   cacheRevision,
   frameworkNames,
   isPrepared,
+  isRuntimePrepared,
+  runtimePackagePath,
   packageJson,
   packageRoot,
   preparedPackagePath
@@ -83,6 +85,29 @@ function copyPackageSkeleton(destination) {
   );
 }
 
+// Both modules resolve the same SwiftPM package identity and runtime directory.
+// Each release still carries a complete runtime for standalone installs.
+function prepareRuntime(temporary, artifactRoot) {
+  if (isRuntimePrepared(temporary)) return;
+  const staged = path.join(temporary, "runtime");
+  mkdirSync(staged);
+  cpSync(
+    path.join(packageRoot, "spm/runtime/Package.swift"),
+    path.join(staged, "Package.swift")
+  );
+  cpSync(
+    findFramework(artifactRoot, "NitroModules.xcframework"),
+    path.join(staged, "NitroModules.xcframework"),
+    { recursive: true }
+  );
+  try {
+    renameSync(staged, runtimePackagePath(temporary));
+  } catch (error) {
+    if (!isRuntimePrepared(temporary)) throw error;
+    rmSync(staged, { recursive: true, force: true });
+  }
+}
+
 async function prepare() {
   const destination = preparedPackagePath();
   if (isPrepared(destination)) return;
@@ -103,9 +128,12 @@ async function prepare() {
       artifactRoot = path.resolve(localArtifacts);
     } else {
       const version = packageJson.version;
-      const tag = encodeURIComponent(
-        `react-native-nitro-geolocation@${version}`
-      );
+      if (Number.parseInt(version, 10) < 3) {
+        throw new Error(
+          "2.x releases include background tracking. Set NITRO_GEOLOCATION_SPM_ARTIFACTS_DIR to the locally built split frameworks."
+        );
+      }
+      const tag = encodeURIComponent(`${packageJson.name}@${version}`);
       const assetName = `react-native-nitro-geolocation-${version}-ios-spm.xcframeworks.zip`;
       const defaultBase = `https://github.com/jingjing2222/react-native-nitro-geolocation/releases/download/${tag}`;
       const base =
@@ -143,12 +171,14 @@ async function prepare() {
       artifactRoot = extracted;
     }
 
+    prepareRuntime(temporary, artifactRoot);
     for (const frameworkName of frameworkNames) {
       const source = findFramework(artifactRoot, frameworkName);
       cpSync(source, path.join(temporary, "prebuilds", "spm", frameworkName), {
         recursive: true
       });
     }
+    if (!localArtifacts) rmSync(artifactRoot, { recursive: true, force: true });
     writeFileSync(
       path.join(temporary, ".nitro-geolocation-spm.json"),
       `${JSON.stringify({ version: packageJson.version, cacheRevision }, null, 2)}\n`

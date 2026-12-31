@@ -1,42 +1,18 @@
-// Shared Nitro schema structs. Public entry points expose these through the
-// package's public type facade.
-export type PermissionStatus =
-  | "granted"
-  | "denied"
-  | "restricted"
-  | "undetermined";
+import type {
+  AndroidGranularity,
+  GeolocationCoordinates,
+  LocationAccuracyOptions,
+  LocationProviderStatus,
+  LocationProviderUsed
+} from "./locationTypes";
+export type * from "./locationTypes";
 
-export type LocationProviderUsed =
-  | "fused"
-  | "gps"
-  | "network"
-  | "passive"
-  | "unknown"
-  /** iOS only: CoreLocation reports that an external accessory, such as a CarPlay vehicle, produced the fix. */
-  | "accessory";
-export type NullableDouble = number | null;
-export type AndroidAccuracyPreset = "high" | "balanced" | "low" | "passive";
-export type AndroidGranularity = "permission" | "coarse" | "fine";
-export type IOSAccuracyPreset =
-  | "bestForNavigation"
-  | "best"
-  | "nearestTenMeters"
-  | "hundredMeters"
-  | "kilometer"
-  | "threeKilometers"
-  | "reduced";
-export type AccuracyAuthorization = "full" | "reduced" | "unknown";
 export type IOSActivityType =
   | "other"
   | "automotiveNavigation"
   | "fitness"
   | "otherNavigation"
   | "airborne";
-
-export interface LocationAccuracyOptions {
-  android?: AndroidAccuracyPreset;
-  ios?: IOSAccuracyPreset;
-}
 
 /** Options shared by native current-position, cache, and watch operations. */
 export interface LocationRequestOptions {
@@ -80,36 +56,6 @@ export interface LocationSettingsOptions {
   distanceFilter?: number;
   alwaysShow?: boolean;
   needBle?: boolean;
-}
-
-export type LocationErrorCode =
-  | "internalError"
-  | "permissionDenied"
-  | "positionUnavailable"
-  | "timeout"
-  | "playServicesUnavailable"
-  | "settingsNotSatisfied";
-
-export interface LocationError {
-  code: LocationErrorCode;
-  message: string;
-}
-
-export interface GeolocationCoordinates {
-  latitude: number;
-  longitude: number;
-  altitude: NullableDouble;
-  accuracy: number;
-  altitudeAccuracy: NullableDouble;
-  heading: NullableDouble;
-  speed: NullableDouble;
-}
-
-export interface GeolocationResponse {
-  coords: GeolocationCoordinates;
-  timestamp: number;
-  mocked?: boolean;
-  provider?: LocationProviderUsed;
 }
 
 export interface LocationAvailability {
@@ -159,55 +105,6 @@ export interface ReverseGeocodedAddress {
   formattedAddress?: string;
 }
 
-/** App location authorization scope reported by iOS and Android. */
-export type LocationAuthorizationStatus =
-  | "undetermined"
-  | "denied"
-  | "restricted"
-  | "whenInUse"
-  | "always";
-
-/**
- * Native authorization and provider/settings status.
- *
- * Android includes device-level location services, provider availability, and
- * Google Location Accuracy when Google Play Services exposes it.
- *
- * iOS includes authorization scope, Core Location service availability, and app
- * background location mode. Android-specific provider fields are `undefined` on iOS.
- */
-export interface LocationProviderStatus {
-  /** App authorization scope reported by the OS. Native only. */
-  authorizationStatus?: LocationAuthorizationStatus;
-
-  /** Android system location switch, or iOS Core Location services state. */
-  locationServicesEnabled: boolean;
-
-  /**
-   * iOS: whether `UIBackgroundModes` contains `location`.
-   * Android: whether background location permission is granted.
-   */
-  backgroundModeEnabled: boolean;
-
-  /** Android-only GPS provider availability. Undefined on iOS. */
-  gpsAvailable?: boolean;
-
-  /** Android-only network provider availability. Undefined on iOS. */
-  networkAvailable?: boolean;
-
-  /** Android-only passive provider availability. Undefined on iOS. */
-  passiveAvailable?: boolean;
-
-  /** Android-only Google Play Services availability. Undefined on iOS. */
-  googlePlayServicesAvailable?: boolean;
-
-  /**
-   * Android-only Google Location Accuracy state when Google Play Services
-   * exposes it. Undefined on iOS or when unavailable.
-   */
-  googleLocationAccuracyEnabled?: boolean;
-}
-
 /** Expected outcome of a location settings resolution request. */
 export type LocationSettingsOutcome =
   | "satisfied"
@@ -216,8 +113,7 @@ export type LocationSettingsOutcome =
   | "activityMissing";
 
 /**
- * Deterministic result from `requestLocationSettings()` or
- * `requestLocationSettingsDetailed()`.
+ * Deterministic result from `requestLocationSettings()`.
  *
  * Expected platform outcomes resolve through this object. Errors are reserved
  * for failures of the request itself, such as a concurrent request.

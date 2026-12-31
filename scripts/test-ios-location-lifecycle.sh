@@ -18,9 +18,9 @@ fi
 
 xcrun swiftc \
   -parse-as-library \
-  "$repo_root/packages/react-native-nitro-geolocation/ios/IOSLifecycleEventPipeline.swift" \
-  "$repo_root/packages/react-native-nitro-geolocation/ios/IOSBackgroundEventDelivery.swift" \
-  "$repo_root/packages/react-native-nitro-geolocation/ios/IOSBackgroundLocationDelegate.swift" \
+  "$repo_root/packages/background/ios/IOSLifecycleEventPipeline.swift" \
+  "$repo_root/packages/background/ios/IOSBackgroundEventDelivery.swift" \
+  "$repo_root/packages/background/ios/IOSBackgroundLocationDelegate.swift" \
   "$repo_root/tests/ios/IOSBackgroundLocationDelegateContract.swift" \
   -o "$test_dir/ios-location-lifecycle-contract"
 
@@ -45,8 +45,17 @@ xcrun swiftc \
 
 xcrun swiftc \
   -parse-as-library \
+  "$repo_root/packages/background/ios/IOSBackgroundNumericOptions.swift" \
   "$repo_root/packages/react-native-nitro-geolocation/ios/IOSNumericOptions.swift" \
   "$repo_root/tests/ios/IOSNumericOptionsContract.swift" \
   -o "$test_dir/ios-numeric-options-contract"
 
 "$test_dir/ios-numeric-options-contract"
+
+xcrun swiftc \
+  -parse-as-library \
+  "$repo_root/packages/background/ios/IOSBackgroundStorageBounds.swift" \
+  "$repo_root/tests/ios/IOSBackgroundStorageContract.swift" \
+  -o "$test_dir/ios-background-storage-contract"
+
+"$test_dir/ios-background-storage-contract"

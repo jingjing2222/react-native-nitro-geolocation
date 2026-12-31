@@ -7,14 +7,16 @@ This app is the checked-in consumer fixture for the experimental React Native
 - Nitro Modules 0.37.1
 - the workspace copy of `react-native-nitro-geolocation`
 
-The app imports `checkPermission` so Release bundling verifies the JavaScript
-entry point, while the native CI builds verify that the two checksum-protected
-XCFrameworks resolve and link.
+The checked-in app calls `checkPermission`. CI also builds a background-only
+consumer and one that checks both modules. The combined app must link a single
+Nitro runtime even when the packages have different versions.
 
 Run the authoritative clean-room check from the repository root:
 
 ```bash
 scripts/test-spm-rn087.sh build/prebuilt
+NITRO_RELEASE_VARIANT=background scripts/test-spm-rn087.sh build/prebuilt
+NITRO_SPM_BOTH=1 scripts/test-spm-rn087.sh build/prebuilt
 ```
 
 That check copies this fixture to a temporary directory, installs the npm-packed

@@ -1,4 +1,3 @@
-import type { BackgroundPermissionStatus } from "../background/types";
 import type { PermissionStatus } from "../publicTypes";
 import type {
   AccuracyAuthorization,
@@ -11,7 +10,7 @@ export type PermissionDetailsPlatform = "android" | "ios" | "web";
 export interface PermissionDetailsSignals {
   platform: PermissionDetailsPlatform;
   foreground: PermissionStatus;
-  background: BackgroundPermissionStatus | "unsupported";
+  background: PermissionStatus | "unsupported";
   accuracy: AccuracyAuthorization;
   environmentSupported?: boolean;
   canAskAgain?: boolean | null;

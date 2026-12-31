@@ -1,4 +1,3 @@
-import React, { useEffect, useRef, useState } from "react";
 import {
   type BackgroundSubscription,
   getBackgroundLocationStatus,
@@ -6,7 +5,8 @@ import {
   onBackgroundEvent,
   resetBackgroundLocation,
   startBackgroundLocation
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import React, { useEffect, useRef, useState } from "react";
 import { backgroundE2EOptions } from "./backgroundE2EOptions";
 import { KeyValueBlock, ScenarioButton, ScenarioSection } from "./scenario";
 

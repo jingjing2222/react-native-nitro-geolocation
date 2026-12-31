@@ -1,5 +1,5 @@
 // Package both hosts from the same native implementations and public API.
-// The React Native package owns shared files. overrides/ owns NitroUI host adapters.
+// The NitroUI target combines both React Native packages in a single namespace.
 import {
   cpSync,
   mkdirSync,
@@ -13,10 +13,12 @@ import { fileURLToPath } from "node:url";
 
 const target = dirname(fileURLToPath(import.meta.url));
 const source = join(target, "../../packages/react-native-nitro-geolocation");
+const background = join(target, "../../packages/background");
 const hostOnly = new Set([
   "HostContext.kt",
   "HostBackgroundTask.kt",
   "NitroGeolocationPackage.kt",
+  "NitroGeolocationBackgroundPackage.kt",
   "NitroBackgroundHeadlessTaskService.kt",
   "task.ts"
 ]);
@@ -50,11 +52,12 @@ function adaptSource(path, text) {
 
 // Adapt the ABI differences between Nitro 0.x and Nitro 1 at the host boundary.
 function adaptNative(path, text) {
+  text = text.replaceAll("nitrogeobackground", "nitrogeolocation");
   const name = basename(path).split(".")[0];
   if (path.endsWith("AndroidManifest.xml")) {
     return text
       .replace(
-        / {4}<service\s+android:name="\.background.NitroBackgroundHeadlessTaskService"[\s\S]*?\/>\n\n/,
+        / {4}<service\s+android:name="(?:com\.margelo\.nitro\.nitrogeolocation)?\.background\.NitroBackgroundHeadlessTaskService"[\s\S]*?\/>\n\n/,
         ""
       )
       .replaceAll(
@@ -88,10 +91,8 @@ function adaptNative(path, text) {
     : `${adapted.trimEnd().slice(0, -1)}    ${companion}\n    }\n}\n`;
 }
 
-for (const dir of ["src", "ios", "android/src/main"]) {
-  const out = join(target, dir);
-  rmSync(out, { recursive: true, force: true });
-  for (const entry of readdirSync(join(source, dir), {
+function materialize(root, dir) {
+  for (const entry of readdirSync(join(root, dir), {
     recursive: true,
     withFileTypes: true
   })) {
@@ -105,13 +106,50 @@ for (const dir of ["src", "ios", "android/src/main"]) {
       entry.name !== "AndroidManifest.xml"
     )
       continue;
-    const dest = join(target, path.slice(source.length + 1));
+    const relative = path
+      .slice(join(root, dir).length + 1)
+      .replace("nitrogeobackground/", "nitrogeolocation/");
+    if (root === source && entry.name === "AndroidManifest.xml") continue;
+    if (
+      root === background &&
+      dir === "src" &&
+      entry.name === "locationTypes.ts"
+    )
+      continue;
+    const dest = join(
+      target,
+      dir,
+      root === background && dir === "src" ? "background" : "",
+      relative
+    );
     mkdirSync(dirname(dest), { recursive: true });
-    if (dir === "src")
-      writeFileSync(dest, adaptSource(path, readFileSync(path, "utf8")));
-    else writeFileSync(dest, adaptNative(path, readFileSync(path, "utf8")));
+    const text = readFileSync(path, "utf8");
+    if (dir === "src") {
+      const adapted =
+        root === background
+          ? text
+              .replaceAll('from "./locationTypes"', 'from "../locationTypes"')
+              .replace(
+                'export type { LocationError, LocationErrorCode } from "../locationTypes";',
+                'export type { LocationError, LocationErrorCode } from "../utils/errors";'
+              )
+          : text;
+      writeFileSync(dest, adaptSource(path, adapted));
+    } else {
+      writeFileSync(dest, adaptNative(path, text));
+    }
   }
 }
+for (const dir of ["src", "ios", "android/src/main"]) {
+  rmSync(join(target, dir), { recursive: true, force: true });
+  materialize(source, dir);
+  materialize(background, dir);
+}
+const entrypoint = join(target, "src/index.tsx");
+writeFileSync(
+  entrypoint,
+  `${readFileSync(entrypoint, "utf8")}\nexport * from "./background";\n`
+);
 for (const dir of readdirSync(join(target, "overrides"))) {
   cpSync(join(target, "overrides", dir), join(target, dir), {
     recursive: true

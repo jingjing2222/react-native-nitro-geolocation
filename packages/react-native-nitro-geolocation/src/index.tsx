@@ -60,7 +60,6 @@ export {
   getLocationAvailability,
   getLocationReadiness,
   requestLocationSettings,
-  requestLocationSettingsDetailed,
   getAccuracyAuthorization,
   requestTemporaryFullAccuracy,
   getCurrentPosition,
@@ -75,9 +74,6 @@ export {
   unwatch,
   stopObserving
 } from "./api";
-
-// Background API
-export * from "./background";
 
 // Hooks
 export * from "./hooks";

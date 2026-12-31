@@ -1,5 +1,3 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Platform, Text } from "react-native";
 import {
   type BackgroundSubscription,
   type LocationLifecycleEvent,
@@ -7,7 +5,9 @@ import {
   requestBackgroundPermission,
   startBackgroundLocation,
   stopBackgroundLocation
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import React, { useEffect, useRef, useState } from "react";
+import { Platform, Text } from "react-native";
 import {
   ResultBlock,
   ScenarioButton,

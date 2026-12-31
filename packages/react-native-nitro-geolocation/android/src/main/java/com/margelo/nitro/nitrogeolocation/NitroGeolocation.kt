@@ -108,6 +108,22 @@ class NitroGeolocation(
 
     // MARK: - Permission API
 
+    override fun getPermissionSignals(): Promise<PermissionSignals> = Promise.async {
+        val foreground = getCurrentPermissionStatus()
+        val backgroundGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(reactContext, Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        val activity = reactContext.currentActivity
+        val canAskAgain = when {
+            foreground == PermissionStatus.GRANTED -> false
+            activity == null -> null
+            activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) ||
+                activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION) -> true
+            else -> null
+        }
+        PermissionSignals(foreground, backgroundGranted, getCurrentAccuracyAuthorization(), canAskAgain)
+    }
+
     override fun checkPermission(): Promise<PermissionStatus> {
         return Promise.async {
             val status = getCurrentPermissionStatus()

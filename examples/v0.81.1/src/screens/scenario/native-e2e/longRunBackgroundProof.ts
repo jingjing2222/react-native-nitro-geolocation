@@ -2,7 +2,7 @@ import type {
   BackgroundEvent,
   StoredBackgroundEvent,
   StoredBackgroundLocation
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
 
 export const GEOFENCE_ID = "long-run-office";
 export const GEOFENCE_CENTER = {

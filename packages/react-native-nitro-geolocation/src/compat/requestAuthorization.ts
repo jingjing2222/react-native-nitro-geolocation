@@ -1,4 +1,4 @@
-import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationModule";
+import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationCompatModule";
 import type { CompatGeolocationError } from "../publicTypes";
 
 export function requestAuthorization(

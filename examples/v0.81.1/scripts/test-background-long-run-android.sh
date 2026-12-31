@@ -98,7 +98,18 @@ if [[ "$RUN_REBOOT" == "1" ]]; then
   fi
   set_android_location_enabled true
   stop_emulator_settings
-  adb_device shell input keyevent 82 >/dev/null 2>&1 || true
+  bash "$SCRIPT_DIR/prepare-android-emulator-home.sh"
+  # On a loaded emulator the boot receiver can run well after the system
+  # reports a completed boot. Do not launch the app or supply fixes yet.
+  for _ in {1..90}; do
+    services=$(adb_device shell dumpsys activity services nitrogeolocation.example)
+    if [[ "$services" == *NitroBackgroundLocationService* ]]; then break; fi
+    sleep 1
+  done
+  if [[ "$services" != *NitroBackgroundLocationService* ]]; then
+    echo "The boot receiver did not restore NitroBackgroundLocationService" >&2
+    exit 1
+  fi
   # The persisted proof marker is 15 seconds ahead of the arm action so that
   # pre-reboot callbacks cannot satisfy the reboot gate.
   sleep 15

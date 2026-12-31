@@ -119,6 +119,15 @@ if [[ "$PLATFORM" == "android" ]]; then
     "build-tools;34.0.0" \
     "system-images;android-34;google_apis;arm64-v8a"
 
+  # -no-snapshot still reuses userdata. A previous job on a self-hosted
+  # runner can leave the launcher disabled across boots. Keep the SDK image
+  # cached, but use a fresh AVD for each job and its in-test reboot.
+  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    ANDROID_AVD_HOME="$(mktemp -d "${RUNNER_TEMP:?}/nitro-avd.XXXXXX")"
+    export ANDROID_AVD_HOME
+    echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+  fi
+
   if ! avdmanager list avd | grep -q '^    Name: nitro-e2e-api-34$'; then
     echo no | avdmanager create avd \
       -n nitro-e2e-api-34 \

@@ -1,93 +1,44 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  readPodfileLockVersion,
+  releaseTargets,
   syncPodfileLockVersion,
-  syncVersionedDocumentation,
-  syncVersionedNavigation
+  syncVersionedDocumentation
 } from "./release-version-sync.mjs";
 
-const rootDir = path.resolve(import.meta.dirname, "..");
-const docsDir = path.join(rootDir, "docs/docs");
-const packageDir = path.join(
-  rootDir,
-  "packages/react-native-nitro-geolocation"
-);
-const packageJson = JSON.parse(
-  await readFile(path.join(packageDir, "package.json"), "utf8")
-);
-const version = packageJson.version;
-const podfileLock = path.join(rootDir, "examples/v0.81.1/ios/Podfile.lock");
-const currentPodfileLock = await readFile(podfileLock, "utf8");
-const previousVersion = readPodfileLockVersion(currentPodfileLock);
-
-const listMarkdownFiles = async (directory, relativeDirectory = "") => {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-
-  for (const entry of entries) {
-    const relativePath = path.join(relativeDirectory, entry.name);
-    if (
-      entry.isDirectory() &&
-      relativeDirectory === "" &&
-      (entry.name === "public" || entry.name === "v1")
-    ) {
-      continue;
-    }
-    if (entry.isDirectory()) {
-      files.push(
-        ...(await listMarkdownFiles(
-          path.join(directory, entry.name),
-          relativePath
-        ))
-      );
-    } else if (entry.isFile() && entry.name.endsWith(".md")) {
-      files.push(path.join(directory, entry.name));
-    }
-  }
-
-  return files;
-};
-
-const documentationFiles = [
-  ...(await listMarkdownFiles(docsDir)),
-  path.join(rootDir, "README.md"),
-  path.join(packageDir, "README.md")
+const root = path.resolve(import.meta.dirname, "..");
+const docs = path.join(root, "docs/docs/v3");
+const lock = path.join(root, "examples/v0.81.1/ios/Podfile.lock");
+let lockContents = await readFile(lock, "utf8");
+const files = [
+  path.join(root, "README.md"),
+  ...(await readdir(docs, { recursive: true }))
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => path.join(docs, file))
 ];
-let updatedFiles = 0;
-
-for (const file of documentationFiles) {
-  const current = await readFile(file, "utf8");
-  const synchronized = syncVersionedDocumentation(
-    current,
-    version,
-    previousVersion
+const releases = [];
+for (const target of releaseTargets) {
+  const dir = path.join(root, "packages", target.directory);
+  const { version } = JSON.parse(
+    await readFile(path.join(dir, "package.json"), "utf8")
   );
-  if (synchronized !== current) {
-    await writeFile(file, synchronized);
-    updatedFiles += 1;
-  }
+  lockContents = syncPodfileLockVersion(lockContents, target, version);
+  releases.push({ target, version });
+  files.push(path.join(dir, "README.md"));
 }
 
-for (const relativePath of ["_nav.json", "v2/_nav.json"]) {
-  const file = path.join(docsDir, relativePath);
+for (const file of files) {
   const current = await readFile(file, "utf8");
-  const synchronized = syncVersionedNavigation(current, version);
-  if (synchronized !== current) {
-    await writeFile(file, synchronized);
-    updatedFiles += 1;
+  let updated = current;
+  for (const { target, version } of releases) {
+    updated = syncVersionedDocumentation(updated, target, version);
   }
+  if (current !== updated) await writeFile(file, updated);
+}
+if (lockContents !== (await readFile(lock, "utf8"))) {
+  await writeFile(lock, lockContents);
 }
 
-const synchronizedPodfileLock = syncPodfileLockVersion(
-  currentPodfileLock,
-  version
-);
-if (synchronizedPodfileLock !== currentPodfileLock) {
-  await writeFile(podfileLock, synchronizedPodfileLock);
-  updatedFiles += 1;
+for (const { target, version } of releases) {
+  console.log(`Synchronized ${target.name}@${version}`);
 }
-
-console.log(
-  `Release version sources synchronized to ${version}: ${updatedFiles} file(s) updated.`
-);

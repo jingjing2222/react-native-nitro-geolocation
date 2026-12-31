@@ -1,5 +1,6 @@
 import { NitroGeolocationHybridObject } from "../NitroGeolocationModule";
 import { devtoolsUnwatch } from "../devtools/watchPosition";
+import { notifyWatchEnd } from "../hooks/watchLifecycle";
 
 /**
  * Stop a specific watch subscription.
@@ -15,8 +16,6 @@ import { devtoolsUnwatch } from "../devtools/watchPosition";
  * ```
  */
 export function unwatch(token: string): void {
-  if (devtoolsUnwatch(token)) {
-    return;
-  }
-  NitroGeolocationHybridObject.unwatch(token);
+  if (!devtoolsUnwatch(token)) NitroGeolocationHybridObject.unwatch(token);
+  notifyWatchEnd(token);
 }

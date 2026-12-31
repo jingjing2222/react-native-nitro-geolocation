@@ -1,13 +1,13 @@
-import React, { useRef } from "react";
-import { Platform } from "react-native";
 import {
   clearStoredBackgroundEvents,
   clearStoredBackgroundLocations,
   getBackgroundLocationStatus,
   startBackgroundLocation,
   stopBackgroundLocation
-} from "react-native-nitro-geolocation/background";
-import type { BackgroundLocationOptions } from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import type { BackgroundLocationOptions } from "@react-native-nitro-geolocation/background";
+import React, { useRef } from "react";
+import { Platform } from "react-native";
 import {
   ResultList,
   ScenarioButton,

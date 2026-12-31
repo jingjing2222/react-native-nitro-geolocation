@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { Platform } from "react-native";
 import {
   type BackgroundLocationOptions,
   type GeofenceRegion,
@@ -18,7 +16,9 @@ import {
   resetBackgroundLocation,
   startBackgroundLocation,
   stopBackgroundLocation
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import { useState } from "react";
+import { Platform } from "react-native";
 import { useScenarioResults } from "../hooks/useScenarioResults";
 import { createScenarioResult, createScenarioResults } from "../utils/results";
 import {
@@ -81,8 +81,7 @@ const longRunOptions: BackgroundLocationOptions = {
   ios: {
     activityType: "otherNavigation",
     pausesLocationUpdatesAutomatically: false,
-    showsBackgroundLocationIndicator: true,
-    useSignificantChanges: true
+    showsBackgroundLocationIndicator: true
   },
   activityRecognition: {
     enabled: Platform.OS === "android",

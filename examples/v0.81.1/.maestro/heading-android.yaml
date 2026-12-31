@@ -77,10 +77,11 @@ appId: nitrogeolocation.example
 - assertVisible:
     text: ".*Invalid headingFilter rejected.*"
 
+# Change the grant in the same install. Clearing data here can remove the
+# next Android task while the old one is still being torn down.
 - stopApp
-
 - launchApp:
-    clearState: true
+    stopApp: false
     permissions:
       all: deny
 

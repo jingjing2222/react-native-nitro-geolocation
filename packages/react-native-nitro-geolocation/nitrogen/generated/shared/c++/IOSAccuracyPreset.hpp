@@ -29,13 +29,13 @@ namespace margelo::nitro::nitrogeolocation {
    * An enum which can be represented as a JavaScript union (IOSAccuracyPreset).
    */
   enum class IOSAccuracyPreset {
-    BESTFORNAVIGATION      SWIFT_NAME(bestfornavigation) = 0,
-    BEST      SWIFT_NAME(best) = 1,
-    NEARESTTENMETERS      SWIFT_NAME(nearesttenmeters) = 2,
-    HUNDREDMETERS      SWIFT_NAME(hundredmeters) = 3,
-    KILOMETER      SWIFT_NAME(kilometer) = 4,
-    THREEKILOMETERS      SWIFT_NAME(threekilometers) = 5,
-    REDUCED      SWIFT_NAME(reduced) = 6,
+    REDUCED      SWIFT_NAME(reduced) = 0,
+    BESTFORNAVIGATION      SWIFT_NAME(bestfornavigation) = 1,
+    BEST      SWIFT_NAME(best) = 2,
+    NEARESTTENMETERS      SWIFT_NAME(nearesttenmeters) = 3,
+    HUNDREDMETERS      SWIFT_NAME(hundredmeters) = 4,
+    KILOMETER      SWIFT_NAME(kilometer) = 5,
+    THREEKILOMETERS      SWIFT_NAME(threekilometers) = 6,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::nitrogeolocation
@@ -48,26 +48,26 @@ namespace margelo::nitro {
     static inline margelo::nitro::nitrogeolocation::IOSAccuracyPreset fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("reduced"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::REDUCED;
         case hashString("bestForNavigation"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::BESTFORNAVIGATION;
         case hashString("best"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::BEST;
         case hashString("nearestTenMeters"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::NEARESTTENMETERS;
         case hashString("hundredMeters"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::HUNDREDMETERS;
         case hashString("kilometer"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::KILOMETER;
         case hashString("threeKilometers"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::THREEKILOMETERS;
-        case hashString("reduced"): return margelo::nitro::nitrogeolocation::IOSAccuracyPreset::REDUCED;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum IOSAccuracyPreset - invalid value!");
       }
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::nitrogeolocation::IOSAccuracyPreset arg) {
       switch (arg) {
+        case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::REDUCED: return JSIConverter<std::string>::toJSI(runtime, "reduced");
         case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::BESTFORNAVIGATION: return JSIConverter<std::string>::toJSI(runtime, "bestForNavigation");
         case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::BEST: return JSIConverter<std::string>::toJSI(runtime, "best");
         case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::NEARESTTENMETERS: return JSIConverter<std::string>::toJSI(runtime, "nearestTenMeters");
         case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::HUNDREDMETERS: return JSIConverter<std::string>::toJSI(runtime, "hundredMeters");
         case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::KILOMETER: return JSIConverter<std::string>::toJSI(runtime, "kilometer");
         case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::THREEKILOMETERS: return JSIConverter<std::string>::toJSI(runtime, "threeKilometers");
-        case margelo::nitro::nitrogeolocation::IOSAccuracyPreset::REDUCED: return JSIConverter<std::string>::toJSI(runtime, "reduced");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert IOSAccuracyPreset to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -79,13 +79,13 @@ namespace margelo::nitro {
       }
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("reduced"):
         case hashString("bestForNavigation"):
         case hashString("best"):
         case hashString("nearestTenMeters"):
         case hashString("hundredMeters"):
         case hashString("kilometer"):
         case hashString("threeKilometers"):
-        case hashString("reduced"):
           return true;
         default:
           return false;

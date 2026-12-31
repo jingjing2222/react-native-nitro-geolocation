@@ -21,6 +21,10 @@ appId: nitrogeolocation.example
     when:
       platform: iOS
     file: issue-122-ios.yaml
+- runFlow:
+    when:
+      platform: iOS
+    file: provider-status-watcher-ios.yaml
 - runFlow: permission-check.yaml
 - runFlow: consumer-location-contract-happy.yaml
 - runFlow: consumer-location-contract-denied.yaml

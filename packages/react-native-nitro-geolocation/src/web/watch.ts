@@ -1,5 +1,6 @@
 import { buildLocationMetadata } from "../api/locationMetadata";
 import { rememberPosition } from "../api/positionCache";
+import { notifyWatchEnd } from "../hooks/watchLifecycle";
 import type {
   ActiveWatch,
   GeolocationResponse,
@@ -59,8 +60,7 @@ function getLifecycleTarget(): LifecycleTarget {
 
 function readProviderStatus(): LocationProviderStatus {
   return {
-    locationServicesEnabled: Boolean(getGeolocation()),
-    backgroundModeEnabled: false
+    locationServicesEnabled: Boolean(getGeolocation())
   };
 }
 
@@ -70,7 +70,7 @@ function sameProviderStatus(
 ): boolean {
   return (
     first?.locationServicesEnabled === second.locationServicesEnabled &&
-    first?.backgroundModeEnabled === second.backgroundModeEnabled
+    first?.iosBackgroundModeEnabled === second.iosBackgroundModeEnabled
   );
 }
 
@@ -185,6 +185,13 @@ export function watchPosition(
           const observedAt = Date.now();
           rememberWebPermissionDenial(observedAt);
           rememberWebPermissionDetailsEvidence("denied", observedAt);
+          // The hook must receive the denial before the end notification.
+          try {
+            error?.(mappedError);
+          } finally {
+            unwatch(token);
+          }
+          return;
         }
         error?.(mappedError);
       },
@@ -225,6 +232,7 @@ export function unwatch(token: string): void {
   }
 
   activeWatches.delete(token);
+  notifyWatchEnd(token);
   if (subscription.id !== undefined) {
     subscription.geolocation.clearWatch(subscription.id);
   }

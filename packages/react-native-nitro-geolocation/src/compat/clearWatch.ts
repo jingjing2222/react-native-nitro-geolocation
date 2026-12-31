@@ -1,4 +1,4 @@
-import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationModule";
+import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationCompatModule";
 /**
  * Clears a specific watch session identified by watchId.
  *

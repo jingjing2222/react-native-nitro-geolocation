@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@react-native-community/geolocation": "^3.4.0",
+    "@react-native-nitro-geolocation/background": "workspace:*",
     "@react-native-nitro-geolocation/rozenite-plugin": "workspace:*",
     "@react-native/new-app-screen": "0.81.1",
     "@react-navigation/bottom-tabs": "^7.9.0",

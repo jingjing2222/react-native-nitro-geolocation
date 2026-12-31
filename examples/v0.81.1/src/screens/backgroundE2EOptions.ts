@@ -1,5 +1,5 @@
+import { getBackgroundConfiguration } from "@react-native-nitro-geolocation/background";
 import { Platform } from "react-native";
-import { getBackgroundConfiguration } from "react-native-nitro-geolocation/background";
 
 export const MISSING_NOTIFICATION_ERROR =
   "Android background tracking requires android.foregroundService notification options";

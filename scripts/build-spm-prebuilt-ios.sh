@@ -2,16 +2,19 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACKAGE_DIR="$ROOT_DIR/packages/react-native-nitro-geolocation"
+source "$ROOT_DIR/scripts/native-release-target.sh"
 APP_DIR="${1:?Usage: scripts/build-spm-prebuilt-ios.sh <rn-0.87-app-dir> [output-dir]}"
 OUT_DIR_INPUT="${2:-$ROOT_DIR/build/prebuilt}"
 IOS_DIR="$APP_DIR/ios"
 WORKSPACE="$IOS_DIR/NitroGeolocationSPMExample.xcworkspace"
 BUILD_DIR="$ROOT_DIR/build/ios-spm-prebuilt"
+if [[ "$SCHEME" == "NitroGeolocationBackground" ]]; then
+  BUILD_DIR="$BUILD_DIR-background"
+fi
 STAGING_DIR="$BUILD_DIR/staging"
 VERSION="$(node -p "require('$PACKAGE_DIR/package.json').version")"
 NITRO_VERSION="$(node -p "require('$PACKAGE_DIR/package.json').nitroGeolocation.spmNitroVersion")"
-ASSET_NAME="react-native-nitro-geolocation-${VERSION}-ios-spm.xcframeworks.zip"
+ASSET_NAME="${ASSET_PREFIX}-${VERSION}-ios-spm.xcframeworks.zip"
 
 mkdir -p "$OUT_DIR_INPUT" "$BUILD_DIR"
 OUT_DIR="$(cd "$OUT_DIR_INPUT" && pwd)"
@@ -64,23 +67,25 @@ archive_framework() {
 }
 
 archive_framework "NitroModules" "$BUILD_DIR/NitroModules.xcframework"
-archive_framework "NitroGeolocation" "$BUILD_DIR/NitroGeolocation.xcframework"
+archive_framework "$SCHEME" "$BUILD_DIR/${SCHEME}.xcframework"
+
+"$ROOT_DIR/scripts/verify-native-separation.sh" "$BUILD_DIR/${SCHEME}.xcframework"
 
 while IFS= read -r framework; do
   cp "$PACKAGE_DIR/ios/PrivacyInfo.xcprivacy" "$framework/PrivacyInfo.xcprivacy"
-done < <(find "$BUILD_DIR/NitroGeolocation.xcframework" -type d -name '*.framework')
+done < <(find "$BUILD_DIR/${SCHEME}.xcframework" -type d -name '*.framework')
 
 rm -rf "$STAGING_DIR"
 mkdir -p "$STAGING_DIR"
 cp -R "$BUILD_DIR/NitroModules.xcframework" "$STAGING_DIR/"
-cp -R "$BUILD_DIR/NitroGeolocation.xcframework" "$STAGING_DIR/"
+cp -R "$BUILD_DIR/${SCHEME}.xcframework" "$STAGING_DIR/"
 
 rm -f "$OUT_DIR/$ASSET_NAME" "$OUT_DIR/$ASSET_NAME.sha256"
 (
   cd "$STAGING_DIR"
   /usr/bin/zip -qry "$OUT_DIR/$ASSET_NAME" \
     NitroModules.xcframework \
-    NitroGeolocation.xcframework
+    "${SCHEME}.xcframework"
 )
 (
   cd "$OUT_DIR"

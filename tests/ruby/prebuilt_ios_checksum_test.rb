@@ -31,6 +31,25 @@ class PrebuiltIOSChecksumTest < Minitest::Test
     FileUtils.rm_rf(@temporary_directory)
   end
 
+  def test_unversioned_split_sources_do_not_consume_bundled_v2_binaries
+    dependencies = { "react-native" => "0.81.1", "react-native-nitro-modules" => "0.35.10" }
+    dependencies.each do |name, number|
+      dir = File.join(package_directory, "node_modules", name)
+      FileUtils.mkdir_p(dir)
+      File.write(File.join(dir, "package.json"), JSON.generate("version" => number))
+    end
+    manifest = File.join(package_directory, "package.json")
+    write_version = lambda do |number|
+      File.write(manifest, JSON.generate("version" => number, "devDependencies" => dependencies))
+    end
+
+    write_version.call("2.1.1")
+    ENV.delete("NITRO_GEOLOCATION_PREBUILT_URL_BASE")
+    refute NitroGeolocationPrebuiltIOS.prebuilt_abi_compatible?(package_directory)
+    write_version.call("3.0.0-rc.0")
+    assert NitroGeolocationPrebuiltIOS.prebuilt_abi_compatible?(package_directory)
+  end
+
   def test_extracts_an_asset_with_a_matching_checksum
     assert NitroGeolocationPrebuiltIOS.ensure_framework(package_directory, package)
     assert_path_exists privacy_manifest_path

@@ -17,6 +17,8 @@
 namespace margelo::nitro::nitrogeolocation { struct GeolocationConfiguration; }
 // Forward declaration of `PermissionStatus` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { enum class PermissionStatus; }
+// Forward declaration of `PermissionSignals` to properly resolve imports.
+namespace margelo::nitro::nitrogeolocation { struct PermissionSignals; }
 // Forward declaration of `LocationError` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { struct LocationError; }
 // Forward declaration of `LocationProviderStatus` to properly resolve imports.
@@ -49,6 +51,7 @@ namespace margelo::nitro::nitrogeolocation { struct ActiveWatch; }
 #include "GeolocationConfiguration.hpp"
 #include "PermissionStatus.hpp"
 #include <NitroModules/Promise.hpp>
+#include "PermissionSignals.hpp"
 #include <functional>
 #include "LocationError.hpp"
 #include <optional>
@@ -95,12 +98,13 @@ namespace margelo::nitro::nitrogeolocation {
 
     public:
       // Properties
-
+      
 
     public:
       // Methods
       virtual void setConfiguration(const GeolocationConfiguration& config) = 0;
       virtual std::shared_ptr<Promise<PermissionStatus>> checkPermission() = 0;
+      virtual std::shared_ptr<Promise<PermissionSignals>> getPermissionSignals() = 0;
       virtual void requestPermission(const std::function<void(PermissionStatus /* status */)>& success, const std::optional<std::function<void(const LocationError& /* error */)>>& error) = 0;
       virtual std::shared_ptr<Promise<bool>> hasServicesEnabled() = 0;
       virtual std::shared_ptr<Promise<LocationProviderStatus>> getProviderStatus() = 0;

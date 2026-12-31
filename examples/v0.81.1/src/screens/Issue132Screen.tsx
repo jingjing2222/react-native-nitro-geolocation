@@ -1,5 +1,3 @@
-import React, { useRef, useState } from "react";
-import { Platform } from "react-native";
 import {
   type BackgroundLocationOptions,
   type BackgroundSubscription,
@@ -10,7 +8,9 @@ import {
   resetBackgroundLocation,
   startBackgroundLocation,
   stopBackgroundLocation
-} from "react-native-nitro-geolocation/background";
+} from "@react-native-nitro-geolocation/background";
+import React, { useRef, useState } from "react";
+import { Platform } from "react-native";
 import {
   ButtonRow,
   ResultList,

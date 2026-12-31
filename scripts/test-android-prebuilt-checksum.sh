@@ -3,13 +3,14 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ANDROID_DIR="$ROOT_DIR/examples/v0.81.1/android"
-PACKAGE_JSON="$ROOT_DIR/packages/react-native-nitro-geolocation/package.json"
+source "$ROOT_DIR/scripts/native-release-target.sh"
+PACKAGE_JSON="$PACKAGE_DIR/package.json"
 VERSION="$(node -p "require('$PACKAGE_JSON').version")"
-ASSET_NAME="react-native-nitro-geolocation-${VERSION}-android.aar"
+ASSET_NAME="${ASSET_PREFIX}-${VERSION}-android.aar"
 TEST_ROOT="$(mktemp -d -t nitro-geolocation-android-checksum.XXXXXX)"
 RELEASE_DIR="$TEST_ROOT/release"
 CACHE_DIR="$TEST_ROOT/cache"
-OUTPUT_SO="$ROOT_DIR/packages/react-native-nitro-geolocation/android/build/generated/prebuilt-jni/arm64-v8a/libnitrogeolocation.so"
+OUTPUT_SO="$PACKAGE_DIR/android/build/generated/prebuilt-jni/arm64-v8a/lib${ANDROID_LIBRARY}.so"
 
 cleanup() {
   if [[ -n "$TEST_ROOT" && -d "$TEST_ROOT" ]]; then
@@ -23,7 +24,9 @@ make_asset() {
   local payload_dir="$TEST_ROOT/payload"
   rm -rf -- "$payload_dir"
   mkdir -p "$payload_dir/jni/arm64-v8a" "$RELEASE_DIR"
-  printf '%s' "$contents" > "$payload_dir/jni/arm64-v8a/libnitrogeolocation.so"
+  printf '%s' "$contents" > "$payload_dir/jni/arm64-v8a/lib${ANDROID_LIBRARY}.so"
+  # Old archives bundled a second copy of the host runtime.
+  printf '%s' "host-runtime" > "$payload_dir/jni/arm64-v8a/libNitroModules.so"
   (
     cd "$payload_dir"
     zip -q -r "$RELEASE_DIR/$ASSET_NAME" jni
@@ -35,21 +38,19 @@ make_asset() {
 }
 
 run_prebuilt_task() {
-  NITRO_GEOLOCATION_USE_PREBUILT=1 \
-    NITRO_GEOLOCATION_PREBUILT_URL_BASE="file://$RELEASE_DIR" \
-    NITRO_GEOLOCATION_PREBUILT_CACHE_DIR="$CACHE_DIR" \
-    "$ANDROID_DIR/gradlew" -p "$ANDROID_DIR" \
-    :react-native-nitro-geolocation:prepareNitroGeolocationPrebuilt \
-    -PNitroGeolocation_usePrebuilt=true --console=plain "$@"
+  "$ANDROID_DIR/gradlew" -p "$ANDROID_DIR" \
+    ":${ANDROID_PROJECT}:prepare${SCHEME}Prebuilt" \
+    "-P${SCHEME}_prebuiltUrlBase=file://$RELEASE_DIR" \
+    "-P${SCHEME}_prebuiltCacheDir=$CACHE_DIR" \
+    "-P${SCHEME}_usePrebuilt=true" --console=plain "$@"
 }
 
 run_configuration_only() {
   local scenario_cache="$1"
-  NITRO_GEOLOCATION_USE_PREBUILT=1 \
-    NITRO_GEOLOCATION_PREBUILT_URL_BASE="file://$RELEASE_DIR" \
-    NITRO_GEOLOCATION_PREBUILT_CACHE_DIR="$scenario_cache" \
-    "$ANDROID_DIR/gradlew" -p "$ANDROID_DIR" help \
-    -PNitroGeolocation_usePrebuilt=true --console=plain
+  "$ANDROID_DIR/gradlew" -p "$ANDROID_DIR" help \
+    "-P${SCHEME}_prebuiltUrlBase=file://$RELEASE_DIR" \
+    "-P${SCHEME}_prebuiltCacheDir=$scenario_cache" \
+    "-P${SCHEME}_usePrebuilt=true" --console=plain
 }
 
 make_asset "native-v1"
@@ -57,10 +58,24 @@ cp "$RELEASE_DIR/$ASSET_NAME" "$TEST_ROOT/$ASSET_NAME.v1"
 cp "$RELEASE_DIR/$ASSET_NAME.sha256" "$TEST_ROOT/$ASSET_NAME.v1.sha256"
 run_prebuilt_task
 test "$(<"$OUTPUT_SO")" = "native-v1"
+test ! -e "$(dirname "$OUTPUT_SO")/libNitroModules.so"
+
+# A packed pre-release checkout still carries the 2.x package version.
+# It must not reuse a matching download cache from the bundled implementation.
+if [[ "$SCHEME" == NitroGeolocation && "$VERSION" == 2.* ]]; then
+  "$ANDROID_DIR/gradlew" -p "$ANDROID_DIR" ":$ANDROID_PROJECT:tasks" --all --console=plain \
+    "-P${SCHEME}_usePrebuilt=true" "-P${SCHEME}_prebuiltCacheDir=$CACHE_DIR" \
+    "-P${SCHEME}_prebuiltUrlBase=https://example.invalid" > "$TEST_ROOT/bundled.log"
+  if grep -q "^prepare${SCHEME}Prebuilt" "$TEST_ROOT/bundled.log"; then
+    echo "The foreground module accepted a legacy prebuilt" >&2
+    exit 1
+  fi
+fi
 
 rm -rf -- "$RELEASE_DIR"
 run_prebuilt_task --rerun-tasks
 test "$(<"$OUTPUT_SO")" = "native-v1"
+test ! -e "$(dirname "$OUTPUT_SO")/libNitroModules.so"
 
 mkdir -p "$RELEASE_DIR"
 cp "$TEST_ROOT/$ASSET_NAME.v1" "$RELEASE_DIR/$ASSET_NAME"

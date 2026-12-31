@@ -42,12 +42,12 @@ namespace margelo::nitro::nitrogeolocation {
     static jni::alias_ref<JLocationProviderUsed> fromCpp(LocationProviderUsed value) {
       static const auto clazz = javaClassStatic();
       switch (value) {
-        case LocationProviderUsed::PASSIVE:
-          static const auto fieldPASSIVE = clazz->getStaticField<JLocationProviderUsed>("PASSIVE");
-          return clazz->getStaticFieldValue(fieldPASSIVE);
         case LocationProviderUsed::UNKNOWN:
           static const auto fieldUNKNOWN = clazz->getStaticField<JLocationProviderUsed>("UNKNOWN");
           return clazz->getStaticFieldValue(fieldUNKNOWN);
+        case LocationProviderUsed::PASSIVE:
+          static const auto fieldPASSIVE = clazz->getStaticField<JLocationProviderUsed>("PASSIVE");
+          return clazz->getStaticFieldValue(fieldPASSIVE);
         case LocationProviderUsed::FUSED:
           static const auto fieldFUSED = clazz->getStaticField<JLocationProviderUsed>("FUSED");
           return clazz->getStaticFieldValue(fieldFUSED);

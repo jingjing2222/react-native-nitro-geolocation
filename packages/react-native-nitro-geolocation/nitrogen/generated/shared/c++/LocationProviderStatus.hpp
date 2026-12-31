@@ -43,7 +43,7 @@ namespace margelo::nitro::nitrogeolocation {
   public:
     std::optional<LocationAuthorizationStatus> authorizationStatus     SWIFT_PRIVATE;
     bool locationServicesEnabled     SWIFT_PRIVATE;
-    bool backgroundModeEnabled     SWIFT_PRIVATE;
+    std::optional<bool> iosBackgroundModeEnabled     SWIFT_PRIVATE;
     std::optional<bool> gpsAvailable     SWIFT_PRIVATE;
     std::optional<bool> networkAvailable     SWIFT_PRIVATE;
     std::optional<bool> passiveAvailable     SWIFT_PRIVATE;
@@ -52,7 +52,7 @@ namespace margelo::nitro::nitrogeolocation {
 
   public:
     LocationProviderStatus() = default;
-    explicit LocationProviderStatus(std::optional<LocationAuthorizationStatus> authorizationStatus, bool locationServicesEnabled, bool backgroundModeEnabled, std::optional<bool> gpsAvailable, std::optional<bool> networkAvailable, std::optional<bool> passiveAvailable, std::optional<bool> googlePlayServicesAvailable, std::optional<bool> googleLocationAccuracyEnabled): authorizationStatus(authorizationStatus), locationServicesEnabled(locationServicesEnabled), backgroundModeEnabled(backgroundModeEnabled), gpsAvailable(gpsAvailable), networkAvailable(networkAvailable), passiveAvailable(passiveAvailable), googlePlayServicesAvailable(googlePlayServicesAvailable), googleLocationAccuracyEnabled(googleLocationAccuracyEnabled) {}
+    explicit LocationProviderStatus(std::optional<LocationAuthorizationStatus> authorizationStatus, bool locationServicesEnabled, std::optional<bool> iosBackgroundModeEnabled, std::optional<bool> gpsAvailable, std::optional<bool> networkAvailable, std::optional<bool> passiveAvailable, std::optional<bool> googlePlayServicesAvailable, std::optional<bool> googleLocationAccuracyEnabled): authorizationStatus(authorizationStatus), locationServicesEnabled(locationServicesEnabled), iosBackgroundModeEnabled(iosBackgroundModeEnabled), gpsAvailable(gpsAvailable), networkAvailable(networkAvailable), passiveAvailable(passiveAvailable), googlePlayServicesAvailable(googlePlayServicesAvailable), googleLocationAccuracyEnabled(googleLocationAccuracyEnabled) {}
 
   public:
     friend bool operator==(const LocationProviderStatus& lhs, const LocationProviderStatus& rhs) = default;
@@ -70,7 +70,7 @@ namespace margelo::nitro {
       return margelo::nitro::nitrogeolocation::LocationProviderStatus(
         JSIConverter<std::optional<margelo::nitro::nitrogeolocation::LocationAuthorizationStatus>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "authorizationStatus"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "locationServicesEnabled"))),
-        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "backgroundModeEnabled"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "iosBackgroundModeEnabled"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "gpsAvailable"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "networkAvailable"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passiveAvailable"))),
@@ -82,7 +82,7 @@ namespace margelo::nitro {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "authorizationStatus"), JSIConverter<std::optional<margelo::nitro::nitrogeolocation::LocationAuthorizationStatus>>::toJSI(runtime, arg.authorizationStatus));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "locationServicesEnabled"), JSIConverter<bool>::toJSI(runtime, arg.locationServicesEnabled));
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "backgroundModeEnabled"), JSIConverter<bool>::toJSI(runtime, arg.backgroundModeEnabled));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "iosBackgroundModeEnabled"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.iosBackgroundModeEnabled));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "gpsAvailable"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.gpsAvailable));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "networkAvailable"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.networkAvailable));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "passiveAvailable"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.passiveAvailable));
@@ -100,7 +100,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<std::optional<margelo::nitro::nitrogeolocation::LocationAuthorizationStatus>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "authorizationStatus")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "locationServicesEnabled")))) return false;
-      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "backgroundModeEnabled")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "iosBackgroundModeEnabled")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "gpsAvailable")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "networkAvailable")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passiveAvailable")))) return false;

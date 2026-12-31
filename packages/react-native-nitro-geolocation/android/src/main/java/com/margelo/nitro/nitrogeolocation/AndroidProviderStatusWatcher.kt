@@ -66,7 +66,7 @@ internal class AndroidProviderStatusWatcher internal constructor(
 ) : HostLifecycleListener {
     constructor(
         reactContext: HostApplicationContext,
-        locationSettings: AndroidLocationSettings
+        locationSettings: AndroidProviderStatusReader
     ) : this(
         observationContext = ReactProviderObservationContext(reactContext),
         loadProviderStatus = { success -> locationSettings.getProviderStatus(success = success) }

@@ -10,6 +10,8 @@ on:
       - "scripts/check-stable-docs.mjs"
       - "packages/react-native-nitro-geolocation/package.json"
       - "packages/react-native-nitro-geolocation/README.md"
+      - "packages/background/package.json"
+      - "packages/background/README.md"
       - ".github/workflows/docs-ci.yml"
 
 jobs:
@@ -44,5 +46,5 @@ jobs:
           yarn build
           yarn check:versions
 
-      - name: Rehearse the stable 2.0 documentation transition
+      - name: Rehearse the stable 3.x documentation transition
         run: node scripts/check-stable-docs.mjs

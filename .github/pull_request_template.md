@@ -21,9 +21,9 @@
 
 <!--
 If your PR includes code changes, please run E2E tests locally.
-To run optional CI E2E checks, add the `E2E` label to the PR. The iOS and
-Android E2E workflow runs with read-only permissions and reports through GitHub
-Checks.
+The repository owner can comment `/e2e` to test the PR head on iOS, Android
+and Rozenite. The workflow posts progress and the tested commit in PR comments.
+Link the run and check that the SHA matches the final code.
 For documentation-only changes, you can skip this section.
 
 Run the following command in the example app:

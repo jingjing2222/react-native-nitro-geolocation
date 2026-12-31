@@ -47,6 +47,6 @@ def run_contract(name, methods):
 
 
 run_contract('IOSBackgroundConfigurationContract', methods)
-tracking = (ROOT / 'packages/react-native-nitro-geolocation/ios/NitroBackgroundLocation.swift').read_text()
+tracking = (ROOT / 'packages/background/ios/NitroBackgroundLocation.swift').read_text()
 names = ['resetBackgroundLocation', 'circularRegion', 'stopMonitoringGeofences', 'removeGeofences']
 run_contract('IOSBackgroundGeofenceContract', '\n\n'.join(method(tracking, name) for name in names))

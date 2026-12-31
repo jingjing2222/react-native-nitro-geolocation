@@ -1,5 +1,5 @@
 import type { CompatGeolocationConfigurationInternal } from "../NitroGeolocationCompat.nitro";
-import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationModule";
+import { NitroGeolocationHybridCompatObject } from "../NitroGeolocationCompatModule";
 import type { CompatGeolocationConfiguration } from "../publicTypes";
 
 // Mapping layer: convert "android" to "android_platform" for C++

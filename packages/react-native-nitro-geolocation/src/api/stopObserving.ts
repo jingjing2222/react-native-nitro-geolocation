@@ -1,5 +1,6 @@
 import { NitroGeolocationHybridObject } from "../NitroGeolocationModule";
 import { devtoolsStopObserving } from "../devtools/watchPosition";
+import { notifyAllWatchesEnded } from "../hooks/watchLifecycle";
 
 /**
  * Stop ALL watch subscriptions immediately.
@@ -21,4 +22,5 @@ import { devtoolsStopObserving } from "../devtools/watchPosition";
 export function stopObserving(): void {
   devtoolsStopObserving();
   NitroGeolocationHybridObject.stopObserving();
+  notifyAllWatchesEnded();
 }

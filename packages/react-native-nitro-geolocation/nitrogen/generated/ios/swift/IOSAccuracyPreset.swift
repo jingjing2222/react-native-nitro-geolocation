@@ -17,6 +17,8 @@ public extension IOSAccuracyPreset {
    */
   init?(fromString string: String) {
     switch string {
+      case "reduced":
+        self = .reduced
       case "bestForNavigation":
         self = .bestfornavigation
       case "best":
@@ -29,8 +31,6 @@ public extension IOSAccuracyPreset {
         self = .kilometer
       case "threeKilometers":
         self = .threekilometers
-      case "reduced":
-        self = .reduced
       default:
         return nil
     }
@@ -41,6 +41,8 @@ public extension IOSAccuracyPreset {
    */
   var stringValue: String {
     switch self {
+      case .reduced:
+        return "reduced"
       case .bestfornavigation:
         return "bestForNavigation"
       case .best:
@@ -53,8 +55,6 @@ public extension IOSAccuracyPreset {
         return "kilometer"
       case .threekilometers:
         return "threeKilometers"
-      case .reduced:
-        return "reduced"
     }
   }
 }

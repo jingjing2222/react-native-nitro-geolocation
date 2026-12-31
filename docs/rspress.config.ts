@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import * as path from "node:path";
-import { type RspressPlugin, defineConfig } from "@rspress/core";
+import { defineConfig } from "@rspress/core";
 
 const packageVersion: string = JSON.parse(
   readFileSync(
@@ -11,42 +11,8 @@ const packageVersion: string = JSON.parse(
     "utf8"
   )
 ).version;
-const isReleaseCandidate = packageVersion.includes("-rc.");
-
-const v2OnlyRoutes = [
-  "background/location-lifecycle",
-  "background/reliability-contract",
-  "guide/consumer-e2e-contract-kit",
-  "guide/gps-offline-recipe",
-  "guide/install-doctor",
-  "guide/privacy-compliance",
-  "guide/release-readiness",
-  "guide/swift-package-manager",
-  "guide/troubleshooting",
-  "guide/upgrade-from-v1",
-  "guide/v2-error-migration",
-  "guide/v2-unified-background-events",
-  "guide/watch-observability"
-];
-
-const versionFallbacks: RspressPlugin = {
-  name: "version-fallbacks",
-  addPages() {
-    return v2OnlyRoutes.map((route) => ({
-      routePath: `/${route}`,
-      content: `---
-title: Available in 2.x
----
-
-# Available in 2.x
-
-This page documents a 2.x feature and is not part of the 1.x API snapshot.
-
-[Open the 2.x page](/v2/${route}.html) or [return to the 1.x guide](/guide/index.html).
-`
-    }));
-  }
-};
+// Until Changesets publishes the major release, keep unversioned links on 2.x.
+const currentDocs = /^3\.\d+\.\d+$/.test(packageVersion) ? "v3" : "v2";
 
 export default defineConfig({
   root: path.join(__dirname, "docs"),
@@ -56,13 +22,9 @@ export default defineConfig({
   logo: "/logo.png",
   logoText: "React Native Nitro Geolocation",
   multiVersion: {
-    default: isReleaseCandidate ? "v1" : "v2",
-    versions: ["v1", "v2"]
+    default: currentDocs,
+    versions: ["v1", "v2", "v3"]
   },
-  route: {
-    exclude: ["./index.md", "./guide/**", "./background/**"]
-  },
-  plugins: isReleaseCandidate ? [versionFallbacks] : [],
   head: [
     [
       "meta",

@@ -6,7 +6,6 @@
  */
 
 export * from "./web";
-export * from "./background/index.web";
 
 export type { CurrentPositionOptions } from "./api/currentPositionOptions";
 

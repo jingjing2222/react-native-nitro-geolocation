@@ -16,8 +16,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class LocationProviderUsed(@DoNotStrip @Keep val value: Int) {
-  PASSIVE(0),
-  UNKNOWN(1),
+  UNKNOWN(0),
+  PASSIVE(1),
   FUSED(2),
   GPS(3),
   NETWORK(4),

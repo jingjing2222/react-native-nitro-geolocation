@@ -1,0 +1,41 @@
+appId: nitrogeolocation.example
+---
+# The example declares UIBackgroundModes.location even when Core Location
+# access is denied. The configuration and authorization are independent.
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+      location: never
+- extendedWaitUntil:
+    visible: "Geolocation API"
+    timeout: 30000
+- stopApp
+- openLink:
+    link: nitrogeolocation://app/provider-status-watcher
+- runFlow:
+    when:
+      visible: "Cancel|취소"
+    commands:
+      - tapOn:
+          text: "Open|열기"
+- openLink:
+    link: nitrogeolocation://app/provider-status-watcher
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Provider Status Watcher"
+    timeout: 10000
+- tapOn:
+    id: "e2e-action-provider-status-watcher-start-button"
+- extendedWaitUntil:
+    visible: "Authorization: denied"
+    timeout: 10000
+- assertVisible: "Listener: listening"
+- assertVisible: "iOS background mode: enabled"
+- assertNotVisible:
+    id: "provider-status-watcher-gps"
+- assertNotVisible:
+    id: "provider-status-watcher-network"
+- tapOn:
+    id: "e2e-action-provider-status-watcher-stop-button"
+- assertVisible: "Listener: stopped"

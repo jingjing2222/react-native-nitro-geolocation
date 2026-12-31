@@ -28,16 +28,6 @@
         "language": "kotlin",
         "implementationClassName": "NitroGeolocationCompat"
       }
-    },
-    "NitroBackgroundLocation": {
-      "ios": {
-        "language": "swift",
-        "implementationClassName": "NitroBackgroundLocation"
-      },
-      "android": {
-        "language": "kotlin",
-        "implementationClassName": "NitroBackgroundLocation"
-      }
     }
   },
   "ignorePaths": ["node_modules", "example"]

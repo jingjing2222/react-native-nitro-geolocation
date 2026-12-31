@@ -9,14 +9,16 @@
 
 // Forward declaration of `PermissionStatus` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { enum class PermissionStatus; }
+// Forward declaration of `PermissionSignals` to properly resolve imports.
+namespace margelo::nitro::nitrogeolocation { struct PermissionSignals; }
+// Forward declaration of `AccuracyAuthorization` to properly resolve imports.
+namespace margelo::nitro::nitrogeolocation { enum class AccuracyAuthorization; }
 // Forward declaration of `LocationProviderStatus` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { struct LocationProviderStatus; }
 // Forward declaration of `LocationAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { enum class LocationAuthorizationStatus; }
 // Forward declaration of `LocationAvailability` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { struct LocationAvailability; }
-// Forward declaration of `AccuracyAuthorization` to properly resolve imports.
-namespace margelo::nitro::nitrogeolocation { enum class AccuracyAuthorization; }
 // Forward declaration of `ActiveWatch` to properly resolve imports.
 namespace margelo::nitro::nitrogeolocation { struct ActiveWatch; }
 // Forward declaration of `ActiveWatchKind` to properly resolve imports.
@@ -70,16 +72,18 @@ namespace margelo::nitro::nitrogeolocation { struct HeadingOptions; }
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/JPromise.hpp>
 #include "JPermissionStatus.hpp"
+#include "PermissionSignals.hpp"
+#include "JPermissionSignals.hpp"
+#include "AccuracyAuthorization.hpp"
+#include "JAccuracyAuthorization.hpp"
+#include <optional>
 #include "LocationProviderStatus.hpp"
 #include "JLocationProviderStatus.hpp"
 #include "LocationAuthorizationStatus.hpp"
-#include <optional>
 #include "JLocationAuthorizationStatus.hpp"
 #include <string>
 #include "LocationAvailability.hpp"
 #include "JLocationAvailability.hpp"
-#include "AccuracyAuthorization.hpp"
-#include "JAccuracyAuthorization.hpp"
 #include "ActiveWatch.hpp"
 #include <vector>
 #include "JActiveWatch.hpp"
@@ -175,7 +179,7 @@ namespace margelo::nitro::nitrogeolocation {
   }
 
   // Properties
-
+  
 
   // Methods
   void JHybridNitroGeolocationSpec::setConfiguration(const GeolocationConfiguration& config) {
@@ -189,6 +193,22 @@ namespace margelo::nitro::nitrogeolocation {
       auto __promise = Promise<PermissionStatus>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JPermissionStatus>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<PermissionSignals>> JHybridNitroGeolocationSpec::getPermissionSignals() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getPermissionSignals");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<PermissionSignals>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JPermissionSignals>(__boxedResult);
         __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {

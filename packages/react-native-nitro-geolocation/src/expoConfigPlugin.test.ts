@@ -69,56 +69,22 @@ describe("opt-in Expo config plugin", () => {
     );
   });
 
-  it("configures explicit background access idempotently", () => {
-    const manifest: Record<string, unknown> = {};
-    const infoPlist: Record<string, unknown> = {};
-    const options = {
-      enableBackgroundLocation: true,
-      locationWhenInUsePermission: "Use location for nearby deliveries.",
-      locationAlwaysAndWhenInUsePermission:
-        "Use location to continue an active delivery."
-    };
-
-    plugin.applyAndroidManifest(manifest, options);
-    plugin.applyAndroidManifest(manifest, options);
-    plugin.applyInfoPlist(infoPlist, options);
-    plugin.applyInfoPlist(infoPlist, options);
-
-    expect(new Set(androidPermissionNames(manifest))).toEqual(
-      new Set([
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_BACKGROUND_LOCATION",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_LOCATION",
-        "android.permission.POST_NOTIFICATIONS"
-      ])
-    );
-    expect(androidPermissionNames(manifest)).toHaveLength(6);
-    expect(infoPlist).toMatchObject({
-      NSLocationWhenInUseUsageDescription:
-        "Use location for nearby deliveries.",
-      NSLocationAlwaysAndWhenInUseUsageDescription:
-        "Use location to continue an active delivery.",
-      UIBackgroundModes: ["location"]
-    });
+  it("directs old background settings to the standalone plugin", () => {
+    expect(() =>
+      plugin.applyAndroidManifest({}, { enableBackgroundLocation: true })
+    ).toThrow("@react-native-nitro-geolocation/background");
+    expect(() =>
+      plugin.applyInfoPlist({}, { enableBackgroundLocation: true })
+    ).toThrow("@react-native-nitro-geolocation/background");
+    const plist = plugin.applyInfoPlist({});
+    expect(plist).not.toHaveProperty("NSMotionUsageDescription");
+    expect(plist).not.toHaveProperty("UIBackgroundModes");
   });
 
   it("rejects empty permission copy instead of generating an invalid app", () => {
     expect(() =>
       plugin.applyInfoPlist({}, { locationWhenInUsePermission: "  " })
     ).toThrow("locationWhenInUsePermission must be a non-empty string");
-    expect(() =>
-      plugin.applyInfoPlist(
-        {},
-        {
-          enableBackgroundLocation: true,
-          locationAlwaysAndWhenInUsePermission: ""
-        }
-      )
-    ).toThrow(
-      "locationAlwaysAndWhenInUsePermission must be a non-empty string"
-    );
   });
 
   it("rejects a string background flag instead of enabling sensitive permissions", () => {

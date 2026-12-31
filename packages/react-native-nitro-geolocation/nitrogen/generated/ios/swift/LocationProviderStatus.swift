@@ -18,14 +18,20 @@ public extension LocationProviderStatus {
   /**
    * Create a new instance of `LocationProviderStatus`.
    */
-  init(authorizationStatus: LocationAuthorizationStatus?, locationServicesEnabled: Bool, backgroundModeEnabled: Bool, gpsAvailable: Bool?, networkAvailable: Bool?, passiveAvailable: Bool?, googlePlayServicesAvailable: Bool?, googleLocationAccuracyEnabled: Bool?) {
+  init(authorizationStatus: LocationAuthorizationStatus?, locationServicesEnabled: Bool, iosBackgroundModeEnabled: Bool?, gpsAvailable: Bool?, networkAvailable: Bool?, passiveAvailable: Bool?, googlePlayServicesAvailable: Bool?, googleLocationAccuracyEnabled: Bool?) {
     self.init({ () -> bridge.std__optional_LocationAuthorizationStatus_ in
       if let __unwrappedValue = authorizationStatus {
         return bridge.create_std__optional_LocationAuthorizationStatus_(__unwrappedValue)
       } else {
         return .init()
       }
-    }(), locationServicesEnabled, backgroundModeEnabled, { () -> bridge.std__optional_bool_ in
+    }(), locationServicesEnabled, { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = iosBackgroundModeEnabled {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = gpsAvailable {
         return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
@@ -62,17 +68,24 @@ public extension LocationProviderStatus {
   var authorizationStatus: LocationAuthorizationStatus? {
     return self.__authorizationStatus.value
   }
-
+  
   @inline(__always)
   var locationServicesEnabled: Bool {
     return self.__locationServicesEnabled
   }
-
+  
   @inline(__always)
-  var backgroundModeEnabled: Bool {
-    return self.__backgroundModeEnabled
+  var iosBackgroundModeEnabled: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__iosBackgroundModeEnabled) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__iosBackgroundModeEnabled)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
   }
-
+  
   @inline(__always)
   var gpsAvailable: Bool? {
     return { () -> Bool? in
@@ -84,7 +97,7 @@ public extension LocationProviderStatus {
       }
     }()
   }
-
+  
   @inline(__always)
   var networkAvailable: Bool? {
     return { () -> Bool? in
@@ -96,7 +109,7 @@ public extension LocationProviderStatus {
       }
     }()
   }
-
+  
   @inline(__always)
   var passiveAvailable: Bool? {
     return { () -> Bool? in
@@ -108,7 +121,7 @@ public extension LocationProviderStatus {
       }
     }()
   }
-
+  
   @inline(__always)
   var googlePlayServicesAvailable: Bool? {
     return { () -> Bool? in
@@ -120,7 +133,7 @@ public extension LocationProviderStatus {
       }
     }()
   }
-
+  
   @inline(__always)
   var googleLocationAccuracyEnabled: Bool? {
     return { () -> Bool? in
