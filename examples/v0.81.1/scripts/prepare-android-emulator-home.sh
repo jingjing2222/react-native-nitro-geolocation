@@ -22,8 +22,17 @@ for _ in {1..60}; do
       if [[ "$home" == com.google.android.apps.nexuslauncher/* ]]; then
         "${device[@]}" shell am force-stop com.google.android.apps.nexuslauncher
       fi
-      "${device[@]}" shell am start -W -n "$home" -a android.intent.action.MAIN -c android.intent.category.HOME
-      exit 0
+      # am start -W also exits zero when ActivityTaskManager reports a timeout.
+      for attempt in 1 2 3; do
+        result=$("${device[@]}" shell am start -W -n "$home" \
+          -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r')
+        printf '%s\n' "$result"
+        if grep -Fxq 'Status: ok' <<<"$result"; then exit 0; fi
+        if ! grep -Fxq 'Status: timeout' <<<"$result" || [[ "$attempt" == 3 ]]; then
+          echo "Android launcher failed to start: $home" >&2
+          exit 1
+        fi
+      done
       ;;
   esac
   sleep 1

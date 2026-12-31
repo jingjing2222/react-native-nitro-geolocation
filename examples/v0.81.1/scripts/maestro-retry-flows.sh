@@ -8,6 +8,7 @@ Usage: maestro-retry-flows.sh --platform <android|ios> --flow-dir <dir> [options
 Options:
   --attempts <n>        Total attempts per flow. Default: 3.
   --maestro <path>      Maestro executable. Default: maestro.
+  --stop-android-app <id> Stop this app before each independent Android flow.
   --maestro-arg <arg>   Extra Maestro arg. Can be repeated.
   --env <key=value>     Extra Maestro env var. Can be repeated.
   --suite-name <name>   Label used in log messages. Default: suite.
@@ -17,6 +18,7 @@ USAGE
 }
 
 PLATFORM=""
+STOP_ANDROID_APP=""
 FLOW_DIR=""
 ATTEMPTS="${MAESTRO_RETRY_ATTEMPTS:-3}"
 MAESTRO_BIN="${MAESTRO:-maestro}"
@@ -30,6 +32,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --platform)
       PLATFORM="$2"
+      shift 2
+      ;;
+    --stop-android-app)
+      STOP_ANDROID_APP="$2"
       shift 2
       ;;
     --flow-dir)
@@ -118,21 +124,20 @@ is_android_driver_infra_failure() {
     "$log_path"
 }
 
+adb_device_command=("${ADB:-adb}")
+if [[ -n "${ANDROID_SERIAL:-}" ]]; then
+  adb_device_command+=(-s "$ANDROID_SERIAL")
+fi
+
 recover_android_driver() {
   [[ "$PLATFORM" == "android" ]] || return
 
-  local adb_bin="${ADB:-adb}"
-  local adb_device_command=("$adb_bin")
-  if [[ -n "${ANDROID_SERIAL:-}" ]]; then
-    adb_device_command+=(-s "$ANDROID_SERIAL")
-  fi
-
-  if command -v "$adb_bin" >/dev/null 2>&1; then
+  if command -v "${adb_device_command[0]}" >/dev/null 2>&1; then
     if [[ -n "${ANDROID_SERIAL:-}" ]]; then
       "${adb_device_command[@]}" reconnect >/dev/null 2>&1 || true
     else
-      "$adb_bin" kill-server >/dev/null 2>&1 || true
-      "$adb_bin" start-server >/dev/null 2>&1 || true
+      "${adb_device_command[@]}" kill-server >/dev/null 2>&1 || true
+      "${adb_device_command[@]}" start-server >/dev/null 2>&1 || true
     fi
     "${adb_device_command[@]}" wait-for-device >/dev/null 2>&1 || true
     sleep 3
@@ -181,6 +186,15 @@ run_flow() {
     else
       echo "::group::Maestro $SUITE_NAME attempt $attempt/$ATTEMPTS: $flow (driver recovery $infra_try/$INFRA_RETRIES)"
       recover_android_driver
+    fi
+
+    # Start removing the old task before Maestro starts its driver. With an
+    # active task, clearState can schedule a removal that kills the new process.
+    if [[ "$PLATFORM" == "android" && -n "$STOP_ANDROID_APP" ]] &&
+      ! "${adb_device_command[@]}" shell am force-stop "$STOP_ANDROID_APP" >"$log_path" 2>&1; then
+      cat "$log_path" >&2
+      echo "::endgroup::"
+      return 1
     fi
 
     dismiss_ios_open_alert "$attempt" "$flow"

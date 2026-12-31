@@ -184,6 +184,13 @@ run_maestro_flows() {
     retry_args+=(--maestro-arg --udid --maestro-arg "$ANDROID_SERIAL")
   fi
 
+  if [[ "$1" == "--fresh" ]]; then
+    shift
+    if is_emulator; then
+      retry_args+=(--stop-android-app "$EXAMPLE_APP_ID")
+    fi
+  fi
+
   retry_args+=( \
     --env "RUN_ANDROID_PROVIDER_SELECTION=$RUN_ANDROID_PROVIDER_SELECTION_VALUE" \
     --env "PROVIDER_SELECTION_PHYSICAL_DEVICE=$PROVIDER_SELECTION_PHYSICAL_DEVICE_VALUE" \
@@ -198,10 +205,12 @@ disable_emulator_launcher
 status=0
 
 set_location_enabled true
-run_maestro_flows "android location-enabled" "${ANDROID_FLOWS[@]}" || status=1
+# Use --fresh only for flows that start with clearState. Permission and
+# watcher steps need to resume the same app and subscription.
+run_maestro_flows "android location-enabled" --fresh "${ANDROID_FLOWS[@]}" || status=1
 "$SCRIPT_DIR/test-notification-actions-android.sh" || status=1
 run_maestro_flows \
-  "android GPS stale-readiness setup" \
+  "android GPS stale-readiness setup" --fresh \
   gps-only-recipe-stale-readiness-prepare.yaml || status=1
 set_location_enabled false
 run_maestro_flows \
@@ -246,7 +255,7 @@ run_maestro_flows \
 
 set_location_enabled false
 run_maestro_flows \
-  "android location-disabled" \
+  "android location-disabled" --fresh \
   provider-settings-not-ready.yaml \
   location-readiness-disabled.yaml \
   gps-only-recipe-not-ready.yaml || status=1
