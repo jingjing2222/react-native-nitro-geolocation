@@ -27,7 +27,7 @@ internal class NitroBackgroundGeofenceCoordinator(
     private val commandLock = ReentrantLock()
     private val restoreExecutor = Executors.newSingleThreadExecutor()
 
-    fun add(regions: Array<GeofenceRegion>, options: GeofencingOptions?) = commandLock.withLock {
+    fun add(regions: Array<GeofenceRegion>, options: GeofencingOptions?): Unit = commandLock.withLock {
         if (backgroundPermission() != BackgroundPermissionStatus.GRANTED) {
             throw SecurityException("Background location permission is required to register geofences")
         }
