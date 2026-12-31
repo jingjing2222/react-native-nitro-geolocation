@@ -22,8 +22,13 @@ await markStoredBackgroundLocationsDelivered(
 
 For locations and events, `order: 'asc'` (default) returns the oldest records
 first. Choose `order: 'desc'` for the most recent records. Filtering precedes
-ordering and the limit. A zero limit returns no records. Native HTTP sync
-continues to process the oldest pending locations first.
+ordering and the limit. Each query returns up to 100 records by default.
+`limit: 0` returns no records. Native HTTP sync continues to process the
+oldest pending locations first.
+
+The tracking options `maxStoredLocations` and `maxStoredEvents` control how
+many records the device keeps. Omit them to use the built-in caps. Setting
+either to `0` disables that cap, so the app must manage retention itself.
 
 Use `getStoredBackgroundEvents()` for mixed event recovery. This includes
 iOS `lifecycle` and Android `notificationAction` events when persistence is

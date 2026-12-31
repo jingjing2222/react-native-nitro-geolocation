@@ -65,13 +65,20 @@ Keep the same application ID and signing identity for in-place updates.
 | `status.backgroundModeEnabled` | Read `iosBackgroundModeEnabled` for the iOS app setting and `authorizationStatus` for the grant. |
 | `needsSettingsRedirect` or `canRequestBackgroundInline` | Use [`nextAction`](../background/permissions.md). Explain settings access and call `openAppLocationSettings()` from a user action. |
 | Background `ios.useSignificantChanges` | Set `trackingMode: "significantChanges"`. Configure activity detection separately when needed. |
-| Activity detection interval | Set the interval on Android. iOS schedules its own motion updates. |
-| A battery optimization request in tracking options | Check Android power status and direct the user to the appropriate settings when necessary. |
+| `startActivityRecognition({ stopOnStill, minimumConfidence })` | Move these options to `BackgroundLocationOptions.activityRecognition`. The [standalone call](../background/activity-recognition.md) starts detection and only accepts `interval` in milliseconds on Android. iOS schedules its own updates. |
+| `android.requestIgnoreBatteryOptimizations` | Read `status.android?.isIgnoringBatteryOptimizations` from `getBackgroundLocationStatus()`. Let the user decide whether to change the system setting. |
 
 Configuration and start failures reject their promises. Handle both with
-`try/catch` or `.catch()`. Stored events and locations default to oldest first.
-Use `order: "desc"` for the newest records and a positive `limit` for a bounded
-read. A zero limit returns an empty array. Native sync drains oldest first.
+`try/catch` or `.catch()`.
+
+With `enabled: true`, `useWatchPosition()` restarts the watch when an option
+value changes. Passing a new object with the same values keeps the current
+watch. Check `isWatching` after `stopObserving()` or when Android reaches
+`maxUpdates`. A transient error can leave the watch active.
+
+[Stored events and locations](../background/storage.md) default to the oldest
+100 matching records. Use `order: "desc"` for the newest records. A query with
+`limit: 0` returns an empty array. Native sync drains oldest first.
 
 ## Verify the upgrade on a device
 
