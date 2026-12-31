@@ -29,8 +29,9 @@ yarn add react-native-nitro-modules react-native-nitro-geolocation@3.0.0
 npm install react-native-nitro-modules react-native-nitro-geolocation@3.0.0
 ```
 
-For reproducible testing and release approval, replace the moving tags with the
-exact versions from the [tested reference stack](./release-readiness.md#tested-reference-stack).
+Pin the Nitro Modules version in your lockfile. The
+[tested reference stack](./release-readiness.md#tested-reference-stack)
+lists the versions used by the example app.
 
 Released npm builds prefer compatible GitHub Release prebuilts and fall back to
 a native source build. Android prebuilts require matching React Native and Nitro

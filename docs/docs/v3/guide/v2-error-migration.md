@@ -1,12 +1,12 @@
 ---
-title: 2.0 Error Migration
+title: Location error codes
 ---
 
-# 2.0 Error Migration
+# Location error codes
 
-React Native Nitro Geolocation 2.0 replaces the package's numeric error codes
-with readable string discriminants. This change does not affect `/compat`, which
-keeps the W3C-style numeric `1`, `2`, and `3` contract.
+The foreground API uses the same string error codes in 2.x and 3.x.
+Apps migrating from 1.x can use the table below to convert older numeric
+errors. The `/compat` API still returns the numeric codes `1`, `2` and `3`.
 
 ## Update comparisons
 
@@ -34,7 +34,7 @@ number or the new string into application code:
 
 The constants now carry their meaning in logs and serialized data:
 
-| 1.x number | 2.x `LocationErrorCodes` member | 2.x wire value |
+| 1.x number | `LocationErrorCodes` member | String value |
 | ---: | --- | --- |
 | `-1` | `INTERNAL_ERROR` | `internalError` |
 | `1` | `PERMISSION_DENIED` | `permissionDenied` |
@@ -74,7 +74,7 @@ function describeLocationFailure(error: unknown): string {
 ## Migrate persisted errors
 
 Do not reinterpret an old number as a new string. If an app stores API
-errors, translate known 1.x values once with the table above, write the 2.x
+errors, translate known 1.x values once with the table above, write the corresponding
 string, and discard unknown values. The native Android background status store
 does this migration automatically for errors recorded by this package.
 

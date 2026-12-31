@@ -77,10 +77,17 @@ After a fresh clone or dependency reset, rerun
 `spm scaffold --deintegrate --yes` before building. There is no `pod install`
 step on this path.
 
-During setup, the package downloads the matching GitHub Release artifact,
-verifies its SHA-256 sidecar, and exposes one `NitroGeolocationSPM` product to
-React Native's autolinker. The artifact contains device and simulator slices
-for both `NitroModules.xcframework` and `NitroGeolocation.xcframework`.
+During setup, each installed package downloads its own GitHub Release archive
+and verifies its SHA-256 checksum. The foreground package provides
+`NitroGeolocationSPM` and the tracking package provides
+`NitroGeolocationBackgroundSPM`. Each archive includes device and simulator
+slices for its own framework and the shared Nitro runtime.
+
+For a local foreground checkout that still carries a 2.x version, set
+`NITRO_GEOLOCATION_SPM_ARTIFACTS_DIR` to the locally built split frameworks.
+Published 2.x binaries include background tracking and cannot be reused.
+Set `NITRO_GEOLOCATION_BACKGROUND_SPM_ARTIFACTS_DIR` for the corresponding
+local background build.
 
 ## Boundaries
 

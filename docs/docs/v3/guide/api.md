@@ -707,7 +707,7 @@ messages.
 
 The `/compat` API keeps the legacy numeric browser-style contract with only
 `PERMISSION_DENIED` (`1`), `POSITION_UNAVAILABLE` (`2`), and `TIMEOUT` (`3`).
-See [2.0 Error Migration](./v2-error-migration.md) for the 1.x-to-2.x mapping.
+See [location error codes](./v2-error-migration.md) for the mapping from 1.x numbers.
 
 ### getLastKnownPosition() and getLastKnownPositionAsync()
 

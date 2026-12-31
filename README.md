@@ -21,7 +21,7 @@ through `status.authorizationStatus` (`always`, `whenInUse`, `denied`,
 - 🎯 **Simple functional API** — Direct function calls, no complex abstractions
 - ⚡ **JSI-powered performance** — Direct native calls without Bridge overhead
 - 🔁 **Compat API** — Drop-in compatible with the core native community API
-- 🧹 **Automatic cleanup** — No manual subscription management
+- 🧹 **Hook cleanup** — `useWatchPosition` removes its own subscription on unmount
 - 📱 **Consistent behavior** across iOS and Android
 - 🛠️ **DevTools Plugin** — Mock locations with interactive map (Rozenite)
 

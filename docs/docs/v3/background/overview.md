@@ -99,8 +99,8 @@ The minimum success outcome is:
   events or activity-aware tracking and its extra permission.
 - [iOS Location Lifecycle](./location-lifecycle.md) for automatic pause and
   app-triggered resume observation.
-- [2.0 Unified Background Events](../guide/v2-unified-background-events.md) when
-  upgrading stored provider or lifecycle event consumers.
+- [Background events](../guide/v2-unified-background-events.md) for per-subscription provider snapshots,
+  lifecycle notifications and stored event delivery.
 
 ## Diagnose silent delivery
 
