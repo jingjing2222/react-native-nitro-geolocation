@@ -86,8 +86,7 @@ jobs:
                 mise.toml \
                 package.json \
                 yarn.lock \
-                packages/react-native-nitro-geolocation \
-                packages/rozenite-devtools-plugin \
+                packages \
                 examples/v0.81.1/package.json \
                 examples/v0.81.1/app.json \
                 examples/v0.81.1/babel.config.js \
@@ -281,6 +280,8 @@ jobs:
       - name: Bootstrap Android E2E runner
         run: |
           scripts/ci/bootstrap-e2e-runner.sh android
+          # The checked-out PR may predate emulator pinning.
+          echo "ANDROID_SERIAL=emulator-$ANDROID_EMULATOR_PORT" >> "$GITHUB_ENV"
 
       - name: Compute Android app fingerprint
         id: android-app-fingerprint
@@ -294,8 +295,7 @@ jobs:
                 mise.toml \
                 package.json \
                 yarn.lock \
-                packages/react-native-nitro-geolocation \
-                packages/rozenite-devtools-plugin \
+                packages \
                 examples/v0.81.1/package.json \
                 examples/v0.81.1/app.json \
                 examples/v0.81.1/babel.config.js \

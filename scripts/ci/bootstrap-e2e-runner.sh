@@ -136,9 +136,10 @@ if [[ "$PLATFORM" == "android" ]]; then
   {
     echo "ANDROID_HOME=$ANDROID_HOME"
     echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-    # The dispatch workflow runs from the default branch. Older revisions use
-    # the emulator's default console port when they launch the AVD.
-    echo "ANDROID_SERIAL=emulator-${ANDROID_EMULATOR_PORT:-5554}"
+    # Older default-branch workflows launch the emulator without an explicit port.
+    if [[ -z "${ANDROID_EMULATOR_PORT:-}" ]]; then
+      echo "ANDROID_SERIAL=emulator-5554"
+    fi
   } >> "$GITHUB_ENV"
 
   adb version
