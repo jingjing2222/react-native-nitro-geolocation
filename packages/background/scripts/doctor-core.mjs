@@ -5,6 +5,7 @@ import {
   realpathSync,
   statSync
 } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 const MINIMUM_REACT_NATIVE = { major: 0, minor: 75 };
@@ -476,42 +477,69 @@ function inspectIos(project, checks) {
   );
 }
 
-// A nested v2 dependency also registers NitroBackgroundLocation.
+// Follow the app's dependency graph so a hoisted 2.x copy or a linked
+// workspace is visible without scanning unrelated apps in the monorepo.
 function hasBundledTracking(project) {
   const visited = new Set();
-  function visit(modules) {
+  const core = "react-native-nitro-geolocation";
+
+  // Preserve detection of nested and pnpm copies under the app itself,
+  // including packages missing a dependency declaration.
+  function nested(modules) {
     if (!existsSync(modules)) return false;
     const real = realpathSync(modules);
     if (visited.has(real)) return false;
     visited.add(real);
-    const manifest = readText(
-      path.join(modules, "react-native-nitro-geolocation/package.json")
-    );
-    if (manifest) {
-      try {
-        const installed = JSON.parse(manifest);
-        if (
-          installed.exports?.["./background"] ||
-          (/^2\./.test(installed.version) && !installed.exports)
-        ) {
-          return true;
-        }
-      } catch {
-        /* A malformed manifest is reported by the package manager. */
-      }
-    }
-    return readdirSync(modules, { withFileTypes: true }).some((entry) => {
+    const direct = path.join(real, core);
+    if (existsSync(path.join(direct, "package.json")) && visit(direct))
+      return true;
+    return readdirSync(real, { withFileTypes: true }).some((entry) => {
       if (!entry.isDirectory() || entry.name === ".bin") return false;
-      const directory = path.join(modules, entry.name);
+      const directory = path.join(real, entry.name);
       if (entry.name.startsWith("@") || entry.name === ".pnpm") {
         return readdirSync(directory).some((name) =>
-          visit(path.join(directory, name, "node_modules"))
+          nested(path.join(directory, name, "node_modules"))
         );
       }
-      return visit(path.join(directory, "node_modules"));
+      return nested(path.join(directory, "node_modules"));
     });
   }
-  return visit(path.join(project, "node_modules"));
+
+  function visit(directory, root = false) {
+    const real = realpathSync(directory);
+    if (visited.has(real)) return false;
+    visited.add(real);
+    const file = path.join(real, "package.json");
+    let manifest;
+    try {
+      manifest = JSON.parse(readText(file));
+    } catch {
+      return false;
+    }
+    if (
+      manifest?.name === core &&
+      (manifest.exports?.["./background"] ||
+        (/^2\./.test(manifest.version) && !manifest.exports))
+    )
+      return true;
+
+    // Resolve package directories even if their exports hide package.json.
+    const search = createRequire(file).resolve.paths(core);
+    const dependencies = {
+      ...manifest?.dependencies,
+      ...manifest?.optionalDependencies,
+      ...manifest?.peerDependencies,
+      ...(root && manifest?.devDependencies)
+    };
+    return Object.keys(dependencies).some((name) => {
+      const modules = search.find((base) =>
+        existsSync(path.join(base, name, "package.json"))
+      );
+      return modules && visit(path.join(modules, name));
+    });
+  }
+
+  return visit(project, true) || nested(path.join(project, "node_modules"));
 }
 
 function inspectTracking(project, checks) {

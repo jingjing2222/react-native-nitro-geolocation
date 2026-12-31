@@ -175,11 +175,11 @@ function verifyExpo(app, plugins) {
 
 function verifyDoctor(app, names) {
   const modules = path.join(app, "node_modules");
-  const inspect = (name) => {
+  const inspect = (name, project = app) => {
     const doctor = path.join(modules, name, "scripts", "doctor.mjs");
     const result = spawnSync(
       process.execPath,
-      [doctor, "doctor", "--json", "--project", app],
+      [doctor, "doctor", "--json", "--project", project],
       { encoding: "utf8" }
     );
     assert.ok(result.status === 0 || result.status === 1, result.stderr);
@@ -191,6 +191,11 @@ function verifyDoctor(app, names) {
     );
   for (const name of names) assert.equal(hasConflict(inspect(name)), false);
   if (!names.includes(background)) return;
+  const legacy = {
+    name: core,
+    version: "2.1.1",
+    exports: { "./background": "./src/background/index.ts" }
+  };
   for (const parent of [
     "legacy-library",
     "@acme/library",
@@ -198,20 +203,44 @@ function verifyDoctor(app, names) {
   ]) {
     const nested = path.join(modules, parent, "node_modules", core);
     mkdirSync(nested, { recursive: true });
-    writeFileSync(
-      path.join(nested, "package.json"),
-      JSON.stringify({
-        name: core,
-        version: "2.1.1",
-        exports: { "./background": "./src/background/index.ts" }
-      })
-    );
+    writeFileSync(path.join(nested, "package.json"), JSON.stringify(legacy));
     const conflict = inspect(background);
     assert.equal(hasConflict(conflict), true, parent);
     assert.equal(conflict.ok, false);
     rmSync(nested, { recursive: true });
     assert.equal(hasConflict(inspect(background)), false, parent);
   }
+
+  const workspace = path.join(app, "workspace");
+  const mobile = path.join(workspace, "apps/mobile");
+  const library = path.join(workspace, "packages/library");
+  const hoisted = path.join(workspace, "node_modules", core);
+  const writeManifest = (dir, data) => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, "package.json"), JSON.stringify(data));
+  };
+  const conflict = () => hasConflict(inspect(background, mobile));
+  writeManifest(hoisted, legacy);
+  writeManifest(mobile, { dependencies: { [background]: "1.x" } });
+  assert.equal(
+    conflict(),
+    false,
+    "a sibling app may still use bundled tracking"
+  );
+  writeManifest(mobile, {
+    dependencies: { [core]: "2.x", [background]: "1.x" }
+  });
+  assert.equal(conflict(), true, "hoisted 2.x");
+  writeManifest(mobile, {
+    dependencies: { library: "*", [background]: "1.x" }
+  });
+  writeManifest(library, { name: "library", dependencies: { [core]: "2.x" } });
+  symlinkSync(library, path.join(workspace, "node_modules/library"), "dir");
+  assert.equal(conflict(), true, "hoisted transitive 2.x");
+  rmSync(hoisted, { recursive: true });
+  assert.equal(conflict(), false, "hoisted 2.x removed");
+  writeManifest(path.join(library, "node_modules", core), legacy);
+  assert.equal(conflict(), true, "2.x inside a linked workspace");
 }
 
 function verifyPackage(directory, name) {
