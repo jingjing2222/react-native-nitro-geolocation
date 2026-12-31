@@ -19,9 +19,14 @@ const background = "@react-native-nitro-geolocation/background";
 const source = path.join(root, "packages", core);
 const scratch = mkdtempSync(path.join(tmpdir(), "nitro-package-boundaries-"));
 const read = (file) => readFileSync(file, "utf8");
-const run = (cmd, args, cwd) => {
+const run = (cmd, args, cwd, env = process.env) => {
   try {
-    return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: "pipe" });
+    return execFileSync(cmd, args, {
+      cwd,
+      env,
+      encoding: "utf8",
+      stdio: "pipe"
+    });
   } catch (error) {
     console.error(error.stdout, error.stderr);
     throw error;
@@ -109,6 +114,63 @@ function prepareConsumer(app, names, archives) {
   // Keep the offline install focused on the two tarballs. The host dependencies
   // are supplied below from the workspace.
   writeFileSync(path.join(app, "package.json"), '{"private":true}');
+}
+
+// Load the packed plugins by their public package names, the way Expo does
+// during prebuild. No native project files or network access are required.
+function verifyExpo(app, plugins) {
+  const tracking = plugins.includes(background);
+  const infoPlist = {
+    NSLocationWhenInUseUsageDescription: "App copy",
+    UIBackgroundModes: ["audio"]
+  };
+  const expo = {
+    name: "NitroCheck",
+    slug: "nitro-check",
+    ios: { bundleIdentifier: "com.nitro.check", infoPlist },
+    android: { package: "com.nitro.check" },
+    plugins
+  };
+  writeFileSync(path.join(app, "app.json"), JSON.stringify({ expo }));
+  const result = run(
+    process.execPath,
+    ["node_modules/expo/bin/cli", "config", "--type", "introspect", "--json"],
+    app,
+    { ...process.env, EXPO_OFFLINE: "1", EXPO_NO_TELEMETRY: "1" }
+  );
+  const { ios, android } = JSON.parse(result)._internal.modResults;
+  const plist = ios.infoPlist;
+  assert.equal(plist.NSLocationWhenInUseUsageDescription, "App copy");
+  assert.equal(Boolean(plist.NSMotionUsageDescription), tracking);
+  assert.equal(
+    Boolean(plist.NSLocationAlwaysAndWhenInUseUsageDescription),
+    tracking
+  );
+  assert.deepEqual(
+    plist.UIBackgroundModes,
+    tracking ? ["audio", "location"] : ["audio"]
+  );
+  const permissions = android.manifest.manifest["uses-permission"].map(
+    (permission) => permission.$["android:name"]
+  );
+  for (const key of [
+    "ACCESS_COARSE_LOCATION",
+    "ACCESS_FINE_LOCATION",
+    "ACCESS_BACKGROUND_LOCATION",
+    "FOREGROUND_SERVICE",
+    "FOREGROUND_SERVICE_LOCATION",
+    "POST_NOTIFICATIONS"
+  ]) {
+    const expected =
+      tracking ||
+      key === "ACCESS_COARSE_LOCATION" ||
+      key === "ACCESS_FINE_LOCATION";
+    assert.equal(
+      permissions.filter((name) => name === `android.permission.${key}`).length,
+      Number(expected),
+      key
+    );
+  }
 }
 
 function verifyDoctor(app, names) {
@@ -285,26 +347,8 @@ try {
       config.dependencies["react-native-nitro-modules"].platforms.ios,
       null
     );
-    const plugins = names.map((name) =>
-      require(path.join(modules, name, "app.plugin.js"))
-    );
-    for (const order of [plugins, [...plugins].reverse()]) {
-      const plist = { NSLocationWhenInUseUsageDescription: "App copy" };
-      const manifest = {};
-      for (const plugin of order) {
-        plugin.applyInfoPlist(plist);
-        plugin.applyAndroidManifest(manifest);
-      }
-      assert.equal(plist.NSLocationWhenInUseUsageDescription, "App copy");
-      assert.equal(
-        Boolean(plist.NSMotionUsageDescription),
-        names.includes(background)
-      );
-      assert.equal(
-        manifest["uses-permission"].length,
-        names.includes(background) ? 6 : 2
-      );
-    }
+    verifyExpo(app, names);
+    if (names.length > 1) verifyExpo(app, [...names].reverse());
     console.log("Verified packed install", names.join(" + "));
   }
 } finally {
