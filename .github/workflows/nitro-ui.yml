@@ -11,9 +11,12 @@ jobs:
           - platform: android
             runner: ubuntu-latest
             sdk: 0.3.0
+          - platform: android
+            runner: ubuntu-latest
+            sdk: 0.8.0
           - platform: ios
             runner: xcode-27
-            sdk: 0.4.0
+            sdk: 0.8.0
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -38,10 +41,17 @@ jobs:
           bunx create-nitro-ui@${{ matrix.sdk }} GeoSmoke --no-install
           cd GeoSmoke
           bun add "$RUNNER_TEMP"/react-native-nitro-geolocation-nitro-ui-*.tgz
+          # Bun only warns when the host excludes the app's SDK.
+          bun -e '
+            const sdk = require("nitro-ui-core/package.json").version;
+            const range = require("@react-native-nitro-geolocation/nitro-ui/package.json").peerDependencies["nitro-ui-core"];
+            if (!Bun.semver.satisfies(sdk, range)) throw new Error("NitroUI " + sdk + " is outside " + range);
+          '
           bun add --dev nitro-ui-harness@${{ matrix.sdk }}
-          cp "$GITHUB_WORKSPACE"/tests/nitro-ui/*.harness.ts .
+          cp "$GITHUB_WORKSPACE"/tests/nitro-ui/*.harness.ts src/
           python3 "$GITHUB_WORKSPACE/scripts/configure-nitro-ui-test-app.py"
           bun run nitro-ui prepare
+          bun run typecheck
       - name: Build the app
         working-directory: ${{ runner.temp }}/GeoSmoke
         run: |
