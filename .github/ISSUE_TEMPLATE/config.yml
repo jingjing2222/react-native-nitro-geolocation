@@ -1,11 +1,17 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Stable 1.x documentation
-    url: https://react-native-nitro-geolocation.pages.dev
-    about: Read the documentation for the current stable 1.x release
-  - name: 2.0 release-candidate documentation
+  - name: Foreground 3.x and background 1.x
+    url: https://react-native-nitro-geolocation.pages.dev/v3/
+    about: Set up either native package or use both in the same app
+  - name: Upgrade from 2.x
+    url: https://react-native-nitro-geolocation.pages.dev/v3/guide/upgrade-from-v2
+    about: Move background imports, update permissions and rebuild the app
+  - name: Archived 2.x documentation
     url: https://react-native-nitro-geolocation.pages.dev/v2/
-    about: Read the versioned 2.0 RC setup, upgrade, and support guides
+    about: Find setup and API guides for the combined package
+  - name: Archived 1.x documentation
+    url: https://react-native-nitro-geolocation.pages.dev/v1/
+    about: Find the original geolocation API and migration guides
   - name: Discussions
     url: https://github.com/jingjing2222/react-native-nitro-geolocation/discussions
     about: Ask questions and discuss ideas with the community
