@@ -61,6 +61,10 @@ export async function stopTracking() {
 }
 ```
 
+Call `subscription.remove()` to detach just that listener. Starting with
+background 1.0.1, repeated removal is safe and queued callbacks for the removed
+listener are ignored. Call `stopBackgroundLocation()` to stop native tracking.
+
 `android.locationProvider` uses the same public values as foreground configuration:
 `'auto'`, `'playServices'`, or `'android'`. Use `'android'` to force the
 platform `LocationManager`; the Nitro-only `'android_platform'` spelling is not

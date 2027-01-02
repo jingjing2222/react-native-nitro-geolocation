@@ -27,6 +27,7 @@ import type {
   StoredBackgroundEvent,
   StoredBackgroundLocation
 } from "./publicTypes";
+import { createBackgroundSubscription } from "./subscription";
 import type { BackgroundEventEnvelope } from "./types";
 
 const NativeBackgroundLocation =
@@ -213,34 +214,33 @@ export async function diagnoseBackgroundLocation(): Promise<BackgroundLocationDi
 export function onBackgroundEvent(
   listener: (event: BackgroundEvent) => void
 ): BackgroundSubscription {
-  // See getStoredBackgroundEvents: this cast narrows only the codegen type and
-  // avoids a passthrough closure on every native event delivery.
-  const token = NativeBackgroundLocation.addBackgroundEventListener(
-    listener as (event: BackgroundEventEnvelope) => void
+  // As in getStoredBackgroundEvents, only the codegen type needs narrowing.
+  return createBackgroundSubscription(
+    listener as (event: BackgroundEventEnvelope) => void,
+    (callback) => NativeBackgroundLocation.addBackgroundEventListener(callback),
+    (token) => NativeBackgroundLocation.removeBackgroundEventListener(token)
   );
-  return {
-    remove: () => NativeBackgroundLocation.removeBackgroundEventListener(token)
-  };
 }
 
 export function onBackgroundLocation(
   listener: (location: BackgroundLocation) => void
 ): BackgroundSubscription {
-  const token =
-    NativeBackgroundLocation.addBackgroundLocationListener(listener);
-  return {
-    remove: () =>
-      NativeBackgroundLocation.removeBackgroundLocationListener(token)
-  };
+  return createBackgroundSubscription(
+    listener,
+    (callback) =>
+      NativeBackgroundLocation.addBackgroundLocationListener(callback),
+    (token) => NativeBackgroundLocation.removeBackgroundLocationListener(token)
+  );
 }
 
 export function onBackgroundError(
   listener: (error: LocationError) => void
 ): BackgroundSubscription {
-  const token = NativeBackgroundLocation.addBackgroundErrorListener(listener);
-  return {
-    remove: () => NativeBackgroundLocation.removeBackgroundErrorListener(token)
-  };
+  return createBackgroundSubscription(
+    listener,
+    (callback) => NativeBackgroundLocation.addBackgroundErrorListener(callback),
+    (token) => NativeBackgroundLocation.removeBackgroundErrorListener(token)
+  );
 }
 
 /**
