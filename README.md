@@ -31,7 +31,15 @@ through `status.authorizationStatus` (`always`, `whenInUse`, `denied`,
 
 ## NitroUI
 
-For NitroUI apps, use the separate [NitroUI package](./hosts/nitro-ui/README.md). It shares the location APIs and native implementations with this package.
+For NitroUI 0.3–0.8 apps, install the separate [NitroUI prerelease](./hosts/nitro-ui/README.md).
+It includes foreground location, `/compat` and `/background` in one package.
+
+```sh
+bun add --exact @react-native-nitro-geolocation/nitro-ui@next
+bun run nitro-ui prepare
+```
+
+Set up location permissions and rebuild the native app.
 
 ## 📘 Documentation
 

@@ -15,6 +15,7 @@ Choose a path for the foreground package, the background package or both.
 | Replace `@react-native-community/geolocation` | [Community migration](./community-migration.md) | `/compat` first, then optionally adopt direct functions and hooks |
 | Replace `react-native-geolocation-service` | [Service migration](./service-migration.md) | Named imports from the package |
 | Use an Expo app | [Expo development builds](./expo-development-build.md) | A custom native build; Expo Go is not supported |
+| Use a NitroUI app | [NitroUI prerelease](https://github.com/jingjing2222/react-native-nitro-geolocation/tree/main/hosts/nitro-ui) | One NitroUI package for foreground location, `/compat` and `/background` |
 | Track when the app is not active | [Background Location](../background/overview.md) | Native background tracking with platform-specific setup |
 | Evaluate release readiness | [Release readiness](./release-readiness.md) | Tested-stack, release-policy, and ship-checklist review |
 | Diagnose an existing integration | [Troubleshooting](./troubleshooting.md) | A readiness snapshot and a useful issue report |

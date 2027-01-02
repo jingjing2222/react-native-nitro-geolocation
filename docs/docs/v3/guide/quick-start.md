@@ -5,6 +5,9 @@ description: Install the foreground package with foreground-only permissions and
 
 # Install and get a location
 
+For NitroUI apps, follow the [NitroUI setup guide](https://github.com/jingjing2222/react-native-nitro-geolocation/tree/main/hosts/nitro-ui)
+to install `@react-native-nitro-geolocation/nitro-ui@next`. The steps below are for React Native.
+
 Build a button that displays coordinates on iOS or Android with **foreground
 location only**. For tracking or geofences while the app is inactive, you can
 install the [background package](../background/overview.md) on its own.

@@ -3,6 +3,9 @@
 Native location tracking, geofencing, activity events, stored event recovery,
 Android Headless JS and optional HTTP sync for React Native apps.
 
+Using NitroUI? Install the [NitroUI prerelease](https://github.com/jingjing2222/react-native-nitro-geolocation/tree/main/hosts/nitro-ui)
+and import tracking APIs from `@react-native-nitro-geolocation/nitro-ui/background`.
+
 ```bash
 yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.1
 cd ios && bundle exec pod install

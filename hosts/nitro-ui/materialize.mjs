@@ -37,6 +37,14 @@ function adaptSource(path, text) {
       );
   }
   return text
+    .replace(
+      "Geolocation API for React Native.",
+      "Geolocation API for NitroUI."
+    )
+    .replaceAll(
+      "from 'react-native-nitro-geolocation",
+      "from '@react-native-nitro-geolocation/nitro-ui"
+    )
     .replace('from "react-native"', 'from "nitro-ui-core"')
     .replace('import { NitroModules } from "react-native-nitro-modules";\n', "")
     .replace(/import type { (Nitro\w+) } from /g, "import { $1 } from ")
