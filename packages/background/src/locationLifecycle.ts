@@ -1,3 +1,4 @@
+import { createBackgroundSubscription } from "./subscription";
 import type {
   BackgroundEventEnvelope,
   BackgroundSubscription,
@@ -15,20 +16,13 @@ export function createLocationLifecycleSubscription(
   native: UnifiedBackgroundEventNative,
   listener: (event: LocationLifecycleEvent) => void
 ): BackgroundSubscription {
-  let removed = false;
-  const token = native.addBackgroundEventListener((event) => {
-    if (!removed && event.type === "lifecycle" && event.lifecycle) {
-      listener(event.lifecycle);
-    }
-  });
-
-  return {
-    remove() {
-      if (removed) {
-        return;
+  return createBackgroundSubscription<BackgroundEventEnvelope>(
+    (event) => {
+      if (event.type === "lifecycle" && event.lifecycle) {
+        listener(event.lifecycle);
       }
-      removed = true;
-      native.removeBackgroundEventListener(token);
-    }
-  };
+    },
+    (callback) => native.addBackgroundEventListener(callback),
+    (token) => native.removeBackgroundEventListener(token)
+  );
 }

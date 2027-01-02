@@ -59,6 +59,9 @@ export async function startTrip() {
 }
 ```
 
+You can call `subscription.remove()` more than once. It skips queued callbacks
+for that listener and leaves native tracking active until you stop it.
+
 Use the [permission guide](https://react-native-nitro-geolocation.pages.dev/v3/background/permissions)
 to handle each action and recheck access on resume. Use
 [storage recovery](https://react-native-nitro-geolocation.pages.dev/v3/background/storage)

@@ -377,6 +377,7 @@ export interface GetStoredBackgroundEventsOptions {
 }
 
 export interface BackgroundSubscription {
+  /** Detach once and ignore callbacks still queued for this subscription. */
   remove(): void;
 }
 
