@@ -1,7 +1,7 @@
 appId: nitrogeolocation.example
 ---
 # Web API contract through react-native-webview.
-# Requires examples/web-e2e dev server on port 4173.
+# The app connects to port 4173. The Android runner forwards it to the host server.
 
 - launchApp:
     clearState: true

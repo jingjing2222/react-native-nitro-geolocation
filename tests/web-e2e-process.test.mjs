@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -18,6 +24,53 @@ const supervisor = path.resolve(
 );
 // These Bash harnesses use POSIX process groups; keep release tests usable on Windows.
 const skipProcessGroups = process.platform === "win32";
+
+test(
+  "Android forwards its WebView port while iOS occupies host port 4173",
+  { skip: skipProcessGroups },
+  (t) => {
+    const dir = mkdtempSync(path.join(tmpdir(), "web-e2e-ports-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    function stub(name, command) {
+      const file = path.join(dir, name);
+      writeFileSync(file, `#!/bin/bash\nset -eu\n${command}\n`, {
+        mode: 0o755
+      });
+      return file;
+    }
+    stub("yarn", 'echo "$*" > "$STUB_DIR/server"; exec sleep 10');
+    stub(
+      "curl",
+      `
+      if [[ "$*" == *:4173 ]]; then exit 0; fi
+      [[ -f "$STUB_DIR/server" ]] || exit 1
+      echo "Nitro Geolocation Web E2E"
+    `
+    );
+    const script = path.join(
+      path.dirname(supervisor),
+      "test-e2e-web-android.sh"
+    );
+    const result = spawnSync("bash", [script], {
+      encoding: "utf8",
+      timeout: 8000,
+      env: {
+        PATH: `${dir}:${process.env.PATH}`,
+        STUB_DIR: dir,
+        NODE: process.execPath,
+        ADB: stub("adb", 'echo "$*" >> "$STUB_DIR/adb.log"'),
+        MAESTRO: stub("maestro", "exit 0"),
+        MAESTRO_RETRY_RUN_DIR: dir
+      }
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const server = readFileSync(path.join(dir, "server"), "utf8");
+    const adb = readFileSync(path.join(dir, "adb.log"), "utf8");
+    assert.match(server, /--port 4174 --strictPort/);
+    assert.match(adb, /^reverse tcp:4173 tcp:4174$/m);
+    assert.match(adb, /^reverse --remove tcp:4173$/m);
+  }
+);
 
 function isAlive(pid) {
   try {
