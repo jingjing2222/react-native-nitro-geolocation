@@ -50,7 +50,7 @@ iOS autolink target for `react-native-nitro-modules`. The Geolocation SwiftPM
 product already contains that exact native runtime, so linking it again would
 produce duplicate symbols.
 
-For a background-only app, install `@react-native-nitro-geolocation/background@1.0.0`
+For a background-only app, install `@react-native-nitro-geolocation/background@1.0.1`
 with Nitro Modules 0.37.1. Use its helper in place of the foreground helper.
 
 ```js

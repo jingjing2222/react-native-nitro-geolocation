@@ -63,7 +63,7 @@ The plugin preserves an existing non-empty iOS permission message when an
 option is omitted. Otherwise it uses a generic default. It adds Android coarse
 and fine location permissions idempotently.
 
-For tracking, install `@react-native-nitro-geolocation/background@1.0.0` and
+For tracking, install `@react-native-nitro-geolocation/background@1.0.1` and
 use its config plugin. It includes the foreground permission entries. When both
 packages are installed, the background plugin alone is sufficient.
 

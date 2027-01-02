@@ -12,7 +12,7 @@ React Native and Nitro Modules on its own. Neither installs the other.
 | App features | Install alongside `react-native-nitro-modules` |
 | --- | --- |
 | Current position, foreground watches, heading, geocoding or `/compat` | `react-native-nitro-geolocation@3.0.0` |
-| Native tracking, geofences, persistence, activity events, Headless JS or HTTP sync | `@react-native-nitro-geolocation/background@1.0.0` |
+| Native tracking, geofences, persistence, activity events, Headless JS or HTTP sync | `@react-native-nitro-geolocation/background@1.0.1` |
 | Features from both rows | Both packages |
 
 ## Change the native dependencies together
@@ -26,7 +26,7 @@ this migration.
 For a combined app, install both and rerun CocoaPods if applicable.
 
 ```bash
-yarn add react-native-nitro-modules react-native-nitro-geolocation@3.0.0 @react-native-nitro-geolocation/background@1.0.0
+yarn add react-native-nitro-modules react-native-nitro-geolocation@3.0.0 @react-native-nitro-geolocation/background@1.0.1
 cd ios && bundle exec pod install
 ```
 

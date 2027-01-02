@@ -16,11 +16,11 @@ If your app already uses 2.x, follow the [upgrade guide](../guide/upgrade-from-v
 first to avoid registering two copies of the background module.
 
 ```bash
-yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.1
 ```
 
 ```bash
-npm install react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+npm install react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.1
 ```
 
 ```ts
@@ -114,7 +114,7 @@ Install the standalone package and rebuild your native app. Foreground
 location is a separate dependency only if you also use its APIs.
 
 ```bash
-yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.1
 ```
 
 ```ts
