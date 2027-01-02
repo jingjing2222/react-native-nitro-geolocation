@@ -130,7 +130,7 @@ HTTP sync, stored event recovery, and silent-delivery diagnosis should use the
 standalone `@react-native-nitro-geolocation/background` package.
 
 ```bash
-yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.1
 ```
 
 Background location is native-only. Browser builds expose unsupported stubs so

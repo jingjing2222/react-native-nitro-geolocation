@@ -1,5 +1,11 @@
 # @react-native-nitro-geolocation/background
 
+## 1.0.1
+
+### Patch Changes
+
+- f74b41b: Ignore queued background callbacks after `subscription.remove()`. Repeated cleanup detaches the native listener only once and leaves other subscriptions active.
+
 ## 1.0.0
 
 ### Major Changes

@@ -4,7 +4,7 @@ Native location tracking, geofencing, activity events, stored event recovery,
 Android Headless JS and optional HTTP sync for React Native apps.
 
 ```bash
-yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.0
+yarn add react-native-nitro-modules @react-native-nitro-geolocation/background@1.0.1
 cd ios && bundle exec pod install
 ```
 
